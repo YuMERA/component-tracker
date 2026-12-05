@@ -28,6 +28,8 @@ ili da uvezeš listu koju već imaš u Excel-u (poglavlje <a href="#import">Uvoz
 <li><b>Naziv</b> je jedino obavezno polje. MPN (oznaka proizvođača) je važan ako hoćeš da koristiš pretragu online.</li>
 <li><b>Kategorija</b> i <b>lokacija</b> se biraju sa liste ili upisuju – nova se napravi sama
 (upis „Ormar A › Fioka 4” napravi i ormar i fioku).</li>
+<li>Kategorija ima dva nivoa: <b>kategorija › potkategorija</b>, npr. „MOSFET › Power” ili „Capacitors › Ceramic”.
+Potkategorija je vrsta dela; kućište i napon su u svojim poljima. Kategorije sređuješ na ekranu <b>Kategorije</b> (dugme <b>+</b> u redu dodaje potkategoriju).</li>
 <li><b>Stanje po lokacijama</b>: ista komponenta može biti na više mesta – <b>+ Dodaj lokaciju</b>.</li>
 <li><b>Minimalno stanje</b>: kad količina padne na tu vrednost, komponenta se označi kao „Malo” i pojavi na Pregledu.</li>
 <li><b>Sačuvaj</b> (ili <kbd>Ctrl</kbd>+<kbd>S</kbd>).</li>
@@ -58,7 +60,8 @@ i popunjava proizvođača, kućište, opis, sliku i datasheet.</p>
 <ul>
 <li><b>Pretraga</b> traži po nazivu, MPN-u, kućištu, lokaciji i opisu – može više reči odjednom (npr. „mosfet to-220”).
 <kbd>Esc</kbd> ili × briše pretragu.</li>
-<li><b>Filteri</b> levo: stanje (malo / nema), kategorije i lokacije. Broj pored svake stavke kaže koliko komponenti ima.</li>
+<li><b>Filteri</b> levo: stanje (malo / nema), kategorije i lokacije. Broj pored svake stavke kaže koliko komponenti ima.
+Klik na glavnu kategoriju (npr. Capacitors) prikazuje i sve njene potkategorije.</li>
 <li><b>− i +</b> pored količine menjaju stanje odmah (sa <kbd>Shift</kbd> za 10 komada). Svaka promena ide u istoriju.</li>
 <li>Klik na naslov kolone sortira. Broj redova i sortiranje se pamte.</li>
 <li>Štikliraj više komponenti za <b>masovne akcije</b>: premeštanje na drugu lokaciju, promena kategorije ili brisanje.</li>
@@ -158,6 +161,8 @@ or import a list you already have in Excel (see <a href="#import">Import from Ex
 <li><b>Name</b> is the only required field. The MPN (manufacturer part number) matters if you want to use online lookup.</li>
 <li><b>Category</b> and <b>location</b> can be picked from the list or typed – a new one is created automatically
 (typing "Cabinet A › Drawer 4" creates both the cabinet and the drawer).</li>
+<li>Categories have two levels: <b>category › subcategory</b>, e.g. "MOSFET › Power" or "Capacitors › Ceramic".
+A subcategory is a kind of part; package and voltage have their own fields. Arrange categories on the <b>Categories</b> screen (the <b>+</b> button in a row adds a subcategory).</li>
 <li><b>Stock by location</b>: the same component can be in several places – <b>+ Add location</b>.</li>
 <li><b>Minimum stock</b>: when the quantity drops to this value, the component is marked "Low" and shown on the Dashboard.</li>
 <li><b>Save</b> (or <kbd>Ctrl</kbd>+<kbd>S</kbd>).</li>
@@ -188,7 +193,8 @@ Without a key the app works normally, just without this lookup.</li>
 <ul>
 <li><b>Search</b> looks in the name, MPN, package, location and description – several words at once work (e.g. "mosfet to-220").
 <kbd>Esc</kbd> or × clears the search.</li>
-<li><b>Filters</b> on the left: stock (low / out), categories and locations. The number next to each item tells how many components it has.</li>
+<li><b>Filters</b> on the left: stock (low / out), categories and locations. The number next to each item tells how many components it has.
+Clicking a main category (e.g. Capacitors) also shows all its subcategories.</li>
 <li><b>− and +</b> next to the quantity change the stock immediately (with <kbd>Shift</kbd> by 10). Every change goes into the history.</li>
 <li>Click a column header to sort. Rows per page and sorting are remembered.</li>
 <li>Tick several components for <b>bulk actions</b>: move to another location, change category or delete.</li>
