@@ -80,7 +80,7 @@ Klik na oznaku skida taj filter. Filteri su i u adresi stranice, pa se takav pri
             caption: 'Lokacije su stablo: ormar › fioka › kutija, sa brojem komponenti i komada.',
             html: `
 <ul>
-<li>Lokacije mogu biti jedna u drugoj: <b>Ormar › Fioka › Kutija</b>. Novu podlokaciju dodaješ dugmetom <b>+</b> u redu.</li>
+<li>Lokacije mogu biti jedna u drugoj: <b>Ormar › Fioka › Kutija</b>. Novu podlokaciju dodaješ dugmetom <b>+</b> u redu, a strelica ▸ otvara podlokacije – i ovde i u filterima.</li>
 <li>Klik na naziv lokacije otvara listu komponenti u njoj (zajedno sa podlokacijama).</li>
 <li>Brisanje lokacije ne gubi ništa: podlokacije i komadi prelaze na nadređenu lokaciju, a sve se može vratiti iz <a href="#trash">Kante</a>.</li>
 </ul>`
@@ -213,7 +213,7 @@ Click a chip to remove that filter. Filters are also in the page address, so suc
             caption: 'Locations form a tree: cabinet › drawer › box, with the number of components and pieces.',
             html: `
 <ul>
-<li>Locations can be nested: <b>Cabinet › Drawer › Box</b>. Add a sublocation with the <b>+</b> button in its row.</li>
+<li>Locations can be nested: <b>Cabinet › Drawer › Box</b>. Add a sublocation with the <b>+</b> button in its row; the arrow ▸ opens the sublocations – here and in the filters.</li>
 <li>Click a location name to open the list of components in it (including sublocations).</li>
 <li>Deleting a location loses nothing: sublocations and pieces move to the parent location, and everything can be restored from the <a href="#trash">Trash</a>.</li>
 </ul>`
