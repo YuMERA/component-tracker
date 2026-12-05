@@ -78,7 +78,7 @@ const FIELDS = [
     { key: 'mpn', from: c => c.mpn },
     { key: 'manufacturer', from: c => c.manufacturer },
     { key: 'package', from: c => c.package },
-    { key: 'category', from: c => store.categories.find(x => x.name.toLowerCase() === (c.category || '').toLowerCase())?.name },
+    { key: 'category', from: c => store.categories.find(x => [x.name, x.path].some(n => n.toLowerCase() === (c.category || '').toLowerCase()))?.path },
     { key: 'description', from: c => c.description },
     { key: 'image_url', from: c => c.image_url },
     { key: 'datasheet_url', from: c => c.datasheet_url }

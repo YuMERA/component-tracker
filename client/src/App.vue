@@ -88,7 +88,8 @@ const toggleLocale =() => setLocale(locale.value === 'sr' ? 'en' : 'sr');
             </div>
         </template>
     </Toast>
-    <ConfirmDialog />
+    <!-- jedan prozor za sve potvrde u aplikaciji: ograničena širina, dug tekst ide u više redova -->
+    <ConfirmDialog :style="{ width: 'min(32rem, 95vw)' }" />
 
     <div class="shell">
         <nav class="rail">

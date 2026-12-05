@@ -233,7 +233,8 @@ function page(cdp) {
         goto: async url => {
             await cdp.send('Page.navigate', { url: BASE + url });
             await sleep(400);
-            await waitFor(`document.readyState === 'complete' && !!document.querySelector('.main .page')`);
+            // čeka se sadržaj stranice, ne sve slike: slike sa interneta (Mouser/Farnell) umeju da kasne
+            await waitFor(`document.readyState !== 'loading' && !!document.querySelector('.main .page')`, 15000);
             await sleep(600);
         },
         // klik na element koji sadrži tekst (dugme, red tabele…)
@@ -369,8 +370,12 @@ async function screens(lang) {
     } finally {
         browser.kill();
         server.kill();
-        await sleep(800);
-        for (const dir of [dataDir, profile]) fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+        // sledeći jezik koristi iste portove – sačekaj da se server i pregledač stvarno ugase
+        // (fiksna pauza ne garantuje da su portovi slobodni)
+        const closed = async url => { try { await fetch(url, { signal: AbortSignal.timeout(500) }); return false; } catch { return true; } };
+        for (let i = 0; i < 40 && !((await closed(BASE + '/api/system')) && (await closed(`http://127.0.0.1:${CDP_PORT}/json`))); i++) await sleep(250);
+        await sleep(300);
+        for (const dir of [dataDir, profile]) fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     }
 }
 

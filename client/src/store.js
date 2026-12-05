@@ -69,6 +69,11 @@ export function stockStatus(c) {
 export const imageSrc = c => (c?.image_file ? `/files/images/${c.image_file}` : c?.image_url || null);
 export const datasheetHref = c => (c?.datasheet_file ? `/files/datasheets/${c.datasheet_file}` : c?.datasheet_url || null);
 
+// Kategorija sa svojim potkategorijama (dva nivoa) – za filter
+export function categoryWithChildren(id) {
+    return new Set([id, ...store.categories.filter(c => c.parent_id === id).map(c => c.id)]);
+}
+
 // Sve podlokacije date lokacije (uključujući nju)
 export function locationWithChildren(id) {
     const ids = new Set([id]);
