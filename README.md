@@ -194,8 +194,9 @@ npm run guide:screens -- --real
 3. Test it: a clean install, and the new setup over the installed version
    (the database is copied to `backups\inventory-before-upgrade-<date>.db` first).
 4. Commit, tag `v<version>` and push both.
-5. On GitHub: **Releases → Draft a new release** for that tag, write what is new (include the
-   Linux / macOS steps) and drag the setup `.exe` into the assets.
+5. Write the release description in `docs/releases/<version>.md` (what is new, Windows and Linux / macOS steps;
+   copy the previous one). On GitHub: **Releases → Draft a new release** for that tag, paste that text
+   and drag the setup `.exe` into the assets.
 6. Only **after** the release exists: in `version_info.json` set `latest_version`, point `download_url`
    to the release page and add an entry to `versions` – English `title` / `features` plus the Serbian
    translation in `"sr": { "title", "features" }`. Commit and push it: every running copy checks this
