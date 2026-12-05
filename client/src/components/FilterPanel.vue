@@ -40,7 +40,16 @@ const categoryItems = computed(() => {
     return items;
 });
 
-// Lokacije kao stablo (uvučeno po dubini); broj uključuje i podlokacije
+// Lokacije kao stablo (Ormar › Fioka › Kutija): zatvorene grane, strelica otvara podlokacije.
+// Broj uključuje i podlokacije; 📍 samo kod glavnih lokacija (manje oznaka u redu).
+const locOpen = useOpenSet('filters.locationsOpen');
+// izabrana podlokacija → otvore se sve njene nadređene
+watch(() => filters.value.locations.slice(), ids => {
+    for (const id of ids) {
+        for (let p = store.locations.find(l => l.id === id)?.parent_id; p; p = store.locations.find(l => l.id === p)?.parent_id) locOpen.add(p);
+    }
+}, { immediate: true });
+
 const locationItems = computed(() => {
     const direct = new Map();
     let none = 0;
@@ -54,7 +63,16 @@ const locationItems = computed(() => {
         for (const ch of childrenOf(id)) collect(ch.id, acc);
         return acc;
     };
-    const items = store.locations.map(l => ({ id: l.id, name: l.name, depth: l.depth, count: collect(l.id, new Set()).size }));
+    const items = [];
+    const walk = (parentId, depth) => {
+        for (const l of store.locations.filter(x => (x.parent_id ?? null) === parentId)) {
+            const branch = childrenOf(l.id).length > 0;
+            const open = branch && locOpen.isOpen(l.id);
+            items.push({ id: l.id, name: l.name, depth, count: collect(l.id, new Set()).size, branch, open });
+            if (open) walk(l.id, depth + 1);
+        }
+    };
+    walk(null, 0);
     if (none) items.push({ id: 'none', name: t('filters.no_location'), depth: 0, count: none, muted: true });
     return items;
 });
@@ -105,8 +123,12 @@ function reset() {
 
         <h4>{{ t('nav.locations') }}</h4>
         <button v-for="l in locationItems" :key="l.id" class="item" :class="{ active: filters.locations.includes(l.id), muted: l.muted }"
-                :style="{ paddingLeft: `${0.5 + l.depth * 0.9}rem` }" @click="toggle('locations', l.id)">
-            <i :class="l.depth ? 'pi pi-angle-right' : 'pi pi-map-marker'" />
+                :style="{ paddingLeft: l.depth ? `${1.2 + l.depth * 1.4}rem` : '.3rem' }" @click="toggle('locations', l.id)">
+            <span class="twisty" :role="l.branch ? 'button' : null" :aria-label="l.branch ? (l.open ? t('common.collapse') : t('common.expand')) : null"
+                  @click.stop="l.branch && locOpen.toggle(l.id)">
+                <i v-if="l.branch" :class="l.open ? 'pi pi-chevron-down' : 'pi pi-chevron-right'" />
+            </span>
+            <i v-if="!l.depth" class="pi pi-map-marker" />
             <span class="grow name">{{ l.name }}</span> <span class="count">{{ l.count }}</span>
         </button>
     </aside>
