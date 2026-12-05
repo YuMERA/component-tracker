@@ -23,7 +23,9 @@
     "save": "Sačuvaj",
     "saved": "Sačuvano",
     "search": "Pretraga",
-    "clear": "Obriši"
+    "clear": "Obriši",
+    "expand": "Otvori",
+    "collapse": "Zatvori"
   },
   "status": {
     "all": "Sve",

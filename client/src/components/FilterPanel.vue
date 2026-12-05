@@ -1,9 +1,10 @@
 <script setup>
 // Filteri sa brojačima. v-model = { q, status, categories: [], locations: [] }
 // Vrednosti su id-jevi, a 'none' znači "bez kategorije / bez lokacije".
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { store, stockStatus } from '../store.js';
+import { useOpenSet } from '../openState.js';
 
 const { t } = useI18n();
 const filters = defineModel({ required: true });
@@ -14,14 +15,27 @@ const statusCounts = computed(() => {
     return s;
 });
 
-// Kategorije kao stablo (kategorija › potkategorija); broj glavne uključuje i potkategorije
+// Kategorije kao stablo: glavne su zatvorene, strelica otvara potkategorije.
+// Broj glavne uključuje i potkategorije; klik na naziv filtrira (glavna = sa svim potkategorijama).
+const catOpen = useOpenSet('filters.categoriesOpen');
+// izabrana potkategorija → njena glavna se otvori, da se vidi šta je uključeno
+watch(() => filters.value.categories.slice(), ids => {
+    for (const id of ids) catOpen.add(store.categories.find(c => c.id === id)?.parent_id);
+}, { immediate: true });
+
 const categoryItems = computed(() => {
     const counts = new Map();
     for (const c of store.components) counts.set(c.category_id ?? 'none', (counts.get(c.category_id ?? 'none') || 0) + 1);
-    const total = cat => (counts.get(cat.id) || 0) + store.categories.filter(x => x.parent_id === cat.id).reduce((s, x) => s + (counts.get(x.id) || 0), 0);
-    const items = store.categories
-        .map(cat => ({ id: cat.id, name: cat.name, depth: cat.parent_id ? 1 : 0, count: total(cat) }))
-        .filter(i => i.count);
+    const children = id => store.categories.filter(x => x.parent_id === id && counts.get(x.id));
+    const items = [];
+    for (const cat of store.categories.filter(c => !c.parent_id)) {
+        const kids = children(cat.id);
+        const count = (counts.get(cat.id) || 0) + kids.reduce((s, x) => s + counts.get(x.id), 0);
+        if (!count) continue;
+        const open = catOpen.isOpen(cat.id);
+        items.push({ id: cat.id, name: cat.name, depth: 0, count, branch: kids.length > 0, open });
+        if (open) for (const k of kids) items.push({ id: k.id, name: k.name, depth: 1, count: counts.get(k.id) });
+    }
     if (counts.get('none')) items.push({ id: 'none', name: t('filters.no_category'), count: counts.get('none'), muted: true });
     return items;
 });
@@ -81,8 +95,11 @@ function reset() {
 
         <h4>{{ t('nav.categories') }}</h4>
         <button v-for="c in categoryItems" :key="c.id" class="item" :class="{ active: filters.categories.includes(c.id), muted: c.muted }"
-                :style="{ paddingLeft: `${0.5 + (c.depth || 0) * 0.9}rem` }" @click="toggle('categories', c.id)">
-            <i v-if="c.depth" class="pi pi-angle-right" />
+                :style="{ paddingLeft: c.depth ? '3.1rem' : '.3rem' }" @click="toggle('categories', c.id)">
+            <span v-if="!c.depth" class="twisty" :role="c.branch ? 'button' : null" :aria-label="c.branch ? (c.open ? t('common.collapse') : t('common.expand')) : null"
+                  @click.stop="c.branch && catOpen.toggle(c.id)">
+                <i v-if="c.branch" :class="c.open ? 'pi pi-chevron-down' : 'pi pi-chevron-right'" />
+            </span>
             <span class="grow name">{{ c.name }}</span> <span class="count">{{ c.count }}</span>
         </button>
 
@@ -124,6 +141,10 @@ h4 {
 .item.active { background: var(--p-highlight-background); color: var(--p-highlight-color); font-weight: 600; }
 .item.muted { font-style: italic; }
 .item i { font-size: .8rem; opacity: .7; }
+/* strelica za otvaranje grane – posebna površina za klik, ne filtrira */
+.twisty { display: inline-flex; align-items: center; justify-content: center; width: 1.1rem; height: 1.1rem; border-radius: 4px; flex-shrink: 0; }
+.twisty:has(i):hover { background: var(--p-content-border-color); }
+.twisty i { font-size: .7rem; opacity: .8; }
 /* dugački nazivi idu u novi red umesto da se skraćuju */
 .name { overflow-wrap: anywhere; line-height: 1.3; }
 .count { font-size: .8rem; color: var(--p-text-muted-color); }

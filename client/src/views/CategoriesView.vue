@@ -18,25 +18,33 @@ import Select from 'primevue/select';
 import Message from 'primevue/message';
 import { api } from '../api.js';
 import { store, loadAll, notifyTrashed } from '../store.js';
+import { useOpenSet } from '../openState.js';
 
 const { t } = useI18n();
 const router = useRouter();
 const toast = useToast();
 const error = e => toast.add({ severity: 'error', summary: t('common.error'), detail: e.message, life: 4000 });
 
-// Lista je već složena po putanji (glavna pa njene potkategorije); pretraga zadržava i glavnu kategoriju pogotka
+// Glavne kategorije su zatvorene; strelica otvara potkategorije (pamti se).
+// Pretraga otvara samo grane u kojima je pogodak.
+const open = useOpenSet('categories.open');
 const search = ref('');
 const rows = computed(() => {
     const q = search.value.trim().toLowerCase();
-    if (!q) return store.categories;
-    const hit = new Set(store.categories.filter(c => c.path.toLowerCase().includes(q)).flatMap(c => [c.id, c.parent_id]));
-    return store.categories.filter(c => hit.has(c.id));
+    if (q) {
+        const hit = new Set(store.categories.filter(c => c.path.toLowerCase().includes(q)).flatMap(c => [c.id, c.parent_id]));
+        return store.categories.filter(c => hit.has(c.id));
+    }
+    return store.categories.filter(c => !c.parent_id || open.isOpen(c.parent_id));
 });
 const mainCategories = computed(() => store.categories.filter(c => !c.parent_id));
 
 // --- dodavanje i izmena (isti dijalog) ---
 const dialog = ref({ visible: false, id: null, name: '', parent_id: null, child_count: 0 });
-const openAdd = (parentId = null) => (dialog.value = { visible: true, id: null, name: '', parent_id: parentId, child_count: 0 });
+const openAdd = (parentId = null) => {
+    open.add(parentId);   // nova potkategorija se odmah vidi
+    dialog.value = { visible: true, id: null, name: '', parent_id: parentId, child_count: 0 };
+};
 const openEdit = c => (dialog.value = { visible: true, id: c.id, name: c.name, parent_id: c.parent_id, child_count: c.child_count });
 // nadređena može biti samo glavna kategorija, i ne ona sama
 const parentOptions = computed(() => mainCategories.value.filter(c => c.id !== dialog.value.id));
@@ -93,6 +101,10 @@ const showComponents = id => router.push({ path: '/components', query: { cat: id
                 <Column :header="t('fields.name')">
                     <template #body="{ data }">
                         <span :class="data.parent_id ? 'child' : 'main'">
+                            <Button v-if="!data.parent_id && data.child_count" :icon="open.isOpen(data.id) || search ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+                                    text rounded size="small" severity="secondary" class="twisty" :disabled="!!search"
+                                    :aria-label="open.isOpen(data.id) ? t('common.collapse') : t('common.expand')" @click="open.toggle(data.id)" />
+                            <span v-else-if="!data.parent_id" class="twisty-space" />
                             <i :class="data.parent_id ? 'pi pi-angle-right' : 'pi pi-tag'" />
                             <a href="#" class="name" @click.prevent="showComponents(data.id)">{{ data.name }}</a>
                         </span>
@@ -159,7 +171,9 @@ const showComponents = id => router.push({ path: '/components', query: { cat: id
 .intro { margin: 0; }
 .toolbar { display: flex; gap: .75rem; padding: .75rem; border-bottom: 1px solid var(--p-content-border-color); }
 .main { display: inline-flex; align-items: center; gap: .5rem; font-weight: 600; }
-.child { display: inline-flex; align-items: center; gap: .5rem; padding-left: 1.6rem; }
+.child { display: inline-flex; align-items: center; gap: .5rem; padding-left: 3.6rem; }
+.twisty { width: 2rem; height: 2rem; }
+.twisty-space { display: inline-block; width: 2rem; }
 .main i, .child i { font-size: .85rem; color: var(--p-text-muted-color); }
 .name { color: inherit; text-decoration: none; }
 .name:hover { color: var(--p-primary-color); text-decoration: underline; }
