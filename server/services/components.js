@@ -4,6 +4,7 @@
 // *********************************************************************
 import { db, tx, parseJson } from '../db/index.js';
 import { allLocations, ensureLocationPath } from './locations.js';
+import { CATEGORY_PATH_SQL, CATEGORY_JOIN_SQL, ensureCategoryPath } from './categories.js';
 
 export class HttpError extends Error {
     constructor(status, message, extra = {}) {
@@ -63,16 +64,16 @@ function shape(c, stock) {
 export function listComponents() {
     const stock = stockByComponent();
     return db.prepare(`
-        SELECT c.*, cat.name AS category
-        FROM components c LEFT JOIN categories cat ON cat.id = c.category_id
+        SELECT c.*, ${CATEGORY_PATH_SQL} AS category
+        FROM components c ${CATEGORY_JOIN_SQL}
         ORDER BY c.name COLLATE NOCASE`).all()
         .map(c => shape(c, stock.get(c.id)));
 }
 
 export function getComponent(id) {
     const c = db.prepare(`
-        SELECT c.*, cat.name AS category
-        FROM components c LEFT JOIN categories cat ON cat.id = c.category_id
+        SELECT c.*, ${CATEGORY_PATH_SQL} AS category
+        FROM components c ${CATEGORY_JOIN_SQL}
         WHERE c.id = ?`).get(id);
     if (!c) throw new HttpError(404, 'Component not found');
     return shape(c, stockByComponent().get(c.id));
@@ -298,10 +299,7 @@ export function importComponents({ rows, existing = 'skip', dryRun = false }) {
             if (!dryRun) {
                 let category_id = null;
                 const cat = clean(r.category != null ? String(r.category) : null);
-                if (cat) {
-                    category_id = db.prepare('SELECT id FROM categories WHERE name = ? COLLATE NOCASE').get(cat)?.id
-                        ?? Number(db.prepare('INSERT INTO categories (name) VALUES (?)').run(cat).lastInsertRowid);
-                }
+                if (cat) category_id = ensureCategoryPath(cat);   // "MOSFET › Power" pravi i potkategoriju
                 const data = pickFields({
                     name, mpn, manufacturer: r.manufacturer, package: r.package, category_id,
                     min_stock: r.min_stock, description: r.description, datasheet_url: r.datasheet_url

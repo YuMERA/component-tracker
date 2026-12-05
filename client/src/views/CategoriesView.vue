@@ -1,5 +1,8 @@
 <script setup>
-// Kategorije: dodavanje, preimenovanje (klik na naziv), brisanje uz premeštanje komponenti
+// *********************************************************************
+// Kategorije – dva nivoa, kao lokacije: kategorija › potkategorija ("MOSFET › Power").
+// Dodavanje, potkategorija (+ u redu), izmena naziva i mesta, brisanje uz premeštanje komponenti.
+// *********************************************************************
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
@@ -12,50 +15,56 @@ import IconField from 'primevue/iconfield';
 import InputIcon from 'primevue/inputicon';
 import Dialog from 'primevue/dialog';
 import Select from 'primevue/select';
+import Message from 'primevue/message';
 import { api } from '../api.js';
 import { store, loadAll, notifyTrashed } from '../store.js';
 
 const { t } = useI18n();
 const router = useRouter();
 const toast = useToast();
+const error = e => toast.add({ severity: 'error', summary: t('common.error'), detail: e.message, life: 4000 });
 
-const newName = ref('');
+// Lista je već složena po putanji (glavna pa njene potkategorije); pretraga zadržava i glavnu kategoriju pogotka
 const search = ref('');
-const rows = computed(() => store.categories.filter(c => c.name.toLowerCase().includes(search.value.toLowerCase())));
+const rows = computed(() => {
+    const q = search.value.trim().toLowerCase();
+    if (!q) return store.categories;
+    const hit = new Set(store.categories.filter(c => c.path.toLowerCase().includes(q)).flatMap(c => [c.id, c.parent_id]));
+    return store.categories.filter(c => hit.has(c.id));
+});
+const mainCategories = computed(() => store.categories.filter(c => !c.parent_id));
 
-async function add() {
-    if (!newName.value.trim()) return;
-    try {
-        await api.createCategory(newName.value.trim());
-        newName.value = '';
-        await loadAll();
-    } catch (e) {
-        toast.add({ severity: 'error', summary: t('common.error'), detail: e.message, life: 4000 });
-    }
-}
+// --- dodavanje i izmena (isti dijalog) ---
+const dialog = ref({ visible: false, id: null, name: '', parent_id: null, child_count: 0 });
+const openAdd = (parentId = null) => (dialog.value = { visible: true, id: null, name: '', parent_id: parentId, child_count: 0 });
+const openEdit = c => (dialog.value = { visible: true, id: c.id, name: c.name, parent_id: c.parent_id, child_count: c.child_count });
+// nadređena može biti samo glavna kategorija, i ne ona sama
+const parentOptions = computed(() => mainCategories.value.filter(c => c.id !== dialog.value.id));
 
-// Izmena u ćeliji: klik na naziv → upis → Enter
-async function onCellEdit(e) {
-    const name = String(e.newValue || '').trim();
-    if (!name || name === e.data.name) return;
+async function saveCategory() {
+    const d = dialog.value;
+    if (!d.name.trim()) return;
     try {
-        await api.updateCategory(e.data.id, name);
+        if (d.id) await api.updateCategory(d.id, { name: d.name.trim(), parent_id: d.parent_id });
+        else await api.createCategory(d.name.trim(), d.parent_id);
+        d.visible = false;
         await loadAll();
         toast.add({ severity: 'success', summary: t('common.saved'), life: 1500 });
-    } catch (err) {
-        toast.add({ severity: 'error', summary: t('common.error'), detail: err.message, life: 4000 });
-    }
+    } catch (e) { error(e); }
 }
 
+// --- brisanje: komponente u izabranu kategoriju, potkategorije postaju glavne ---
 const del = ref({ visible: false, cat: null, moveTo: null });
 const openDelete = cat => (del.value = { visible: true, cat, moveTo: null });
-const moveOptions = computed(() => store.categories.filter(c => c.id !== del.value.cat?.id));
+const moveOptions = computed(() => store.categories.filter(c => c.id !== del.value.cat?.id && c.parent_id !== del.value.cat?.id));
 
 async function confirmDelete() {
-    const r = await api.deleteCategory(del.value.cat.id, del.value.moveTo);
-    del.value.visible = false;
-    await loadAll();
-    notifyTrashed(t('trash.moved_one', { name: del.value.cat.name }), r.trash);
+    try {
+        const r = await api.deleteCategory(del.value.cat.id, del.value.moveTo);
+        del.value.visible = false;
+        await loadAll();
+        notifyTrashed(t('trash.moved_one', { name: del.value.cat.path }), r.trash);
+    } catch (e) { error(e); }
 }
 
 const showComponents = id => router.push({ path: '/components', query: { cat: id } });
@@ -63,47 +72,79 @@ const showComponents = id => router.push({ path: '/components', query: { cat: id
 
 <template>
     <div class="page narrow">
-        <div class="page-head"><h1>{{ t('nav.categories') }}</h1></div>
+        <div class="page-head">
+            <h1>{{ t('nav.categories') }}</h1>
+            <span class="grow" />
+            <Button :label="t('categories.add')" icon="pi pi-plus" @click="openAdd()" />
+        </div>
+        <p class="muted intro">{{ t('categories.intro') }}</p>
 
         <section class="card">
             <div class="toolbar">
-                <form class="row grow" @submit.prevent="add">
-                    <InputText v-model="newName" :placeholder="t('categories.new_placeholder')" class="grow" />
-                    <Button type="submit" :label="t('common.add')" icon="pi pi-plus" :disabled="!newName.trim()" />
-                </form>
-                <IconField>
+                <IconField class="grow">
                     <InputIcon class="pi pi-search" />
-                    <InputText v-model="search" :placeholder="t('common.search')" @keydown.esc="search = ''" />
+                    <InputText v-model="search" :placeholder="t('common.search')" fluid @keydown.esc="search = ''" />
                     <InputIcon v-if="search" class="pi pi-times" style="cursor: pointer" @click="search = ''" />
                 </IconField>
             </div>
 
-            <DataTable :value="rows" dataKey="id" size="small" editMode="cell" @cell-edit-complete="onCellEdit"
-                       sortField="name" :sortOrder="1" rowHover>
-                <Column field="name" :header="t('fields.name')" sortable>
-                    <template #body="{ data }"><span class="editable">{{ data.name }} <i class="pi pi-pencil" /></span></template>
-                    <template #editor="{ data, field }"><InputText v-model="data[field]" autofocus fluid size="small" /></template>
-                </Column>
-                <Column field="component_count" :header="t('locations.components')" sortable style="width: 10rem">
+            <DataTable :value="rows" dataKey="id" size="small" rowHover>
+                <template #empty><div class="muted empty">{{ t('categories.empty') }}</div></template>
+                <Column :header="t('fields.name')">
                     <template #body="{ data }">
-                        <a href="#" @click.prevent="showComponents(data.id)">{{ data.component_count }}</a>
+                        <span :class="data.parent_id ? 'child' : 'main'">
+                            <i :class="data.parent_id ? 'pi pi-angle-right' : 'pi pi-tag'" />
+                            <a href="#" class="name" @click.prevent="showComponents(data.id)">{{ data.name }}</a>
+                        </span>
                     </template>
                 </Column>
-                <Column style="width: 4rem">
+                <Column :header="t('locations.components')" style="width: 9rem">
                     <template #body="{ data }">
-                        <Button icon="pi pi-trash" text rounded size="small" severity="danger" @click="openDelete(data)" v-tooltip="t('common.delete')" />
+                        <a href="#" @click.prevent="showComponents(data.id)">{{ data.total_count }}</a>
+                    </template>
+                </Column>
+                <Column style="width: 9rem">
+                    <template #body="{ data }">
+                        <div class="actions">
+                            <Button v-if="!data.parent_id" icon="pi pi-plus" text rounded size="small" severity="secondary"
+                                    @click="openAdd(data.id)" v-tooltip="t('categories.add_child')" />
+                            <Button icon="pi pi-pencil" text rounded size="small" severity="secondary" @click="openEdit(data)" v-tooltip="t('common.edit')" />
+                            <Button icon="pi pi-trash" text rounded size="small" severity="danger" @click="openDelete(data)" v-tooltip="t('common.delete')" />
+                        </div>
                     </template>
                 </Column>
             </DataTable>
         </section>
-        <p class="muted small">{{ t('categories.edit_hint') }}</p>
     </div>
 
-    <Dialog v-model:visible="del.visible" modal :header="t('categories.delete_title')" :style="{ width: 'min(28rem, 95vw)' }">
-        <p>{{ t('categories.delete_text', { name: del.cat?.name, n: del.cat?.component_count }) }}</p>
+    <!-- Nova / izmena -->
+    <Dialog v-model:visible="dialog.visible" modal :header="dialog.id ? t('categories.edit') : t('categories.add')" :style="{ width: 'min(30rem, 95vw)' }">
+        <form class="dform" @submit.prevent="saveCategory">
+            <div class="field">
+                <label for="cat-name">{{ t('fields.name') }} *</label>
+                <InputText id="cat-name" v-model="dialog.name" autofocus fluid />
+            </div>
+            <div class="field">
+                <label for="cat-parent">{{ t('categories.parent') }}</label>
+                <Select labelId="cat-parent" v-model="dialog.parent_id" :options="parentOptions" optionLabel="name" optionValue="id"
+                        showClear filter :placeholder="t('categories.main_level')" :disabled="dialog.child_count > 0" fluid />
+                <small v-if="dialog.child_count > 0" class="muted">{{ t('categories.has_children', { n: dialog.child_count }) }}</small>
+            </div>
+            <button type="submit" hidden />
+        </form>
+        <template #footer>
+            <Button :label="t('common.cancel')" severity="secondary" text @click="dialog.visible = false" />
+            <Button :label="t('common.save')" icon="pi pi-check" :disabled="!dialog.name.trim()" @click="saveCategory" />
+        </template>
+    </Dialog>
+
+    <!-- Brisanje -->
+    <Dialog v-model:visible="del.visible" modal :header="t('categories.delete_title')" :style="{ width: 'min(30rem, 95vw)' }">
+        <p>{{ t('categories.delete_text', { name: del.cat?.path, n: del.cat?.component_count }) }}</p>
+        <Message v-if="del.cat?.child_count" severity="info" class="mb">{{ t('categories.delete_children', { n: del.cat.child_count }) }}</Message>
         <div v-if="del.cat?.component_count" class="field">
             <label for="cat-move">{{ t('categories.move_to') }}</label>
-            <Select labelId="cat-move" v-model="del.moveTo" :options="moveOptions" optionLabel="name" optionValue="id" filter showClear
+            <Select labelId="cat-move" v-model="del.moveTo" :options="moveOptions" optionLabel="path" optionValue="id" filter showClear
                     :placeholder="t('filters.no_category')" fluid />
         </div>
         <template #footer>
@@ -115,9 +156,15 @@ const showComponents = id => router.push({ path: '/components', query: { cat: id
 
 <style scoped>
 .narrow { max-width: 52rem; }
-.toolbar { display: flex; gap: .75rem; padding: .75rem; border-bottom: 1px solid var(--p-content-border-color); flex-wrap: wrap; }
-.editable { cursor: text; }
-.editable i { font-size: .78rem; opacity: 0; margin-left: .3rem; color: var(--p-text-muted-color); }
-tr:hover .editable i { opacity: 1; }
-.small { font-size: .85rem; }
+.intro { margin: 0; }
+.toolbar { display: flex; gap: .75rem; padding: .75rem; border-bottom: 1px solid var(--p-content-border-color); }
+.main { display: inline-flex; align-items: center; gap: .5rem; font-weight: 600; }
+.child { display: inline-flex; align-items: center; gap: .5rem; padding-left: 1.6rem; }
+.main i, .child i { font-size: .85rem; color: var(--p-text-muted-color); }
+.name { color: inherit; text-decoration: none; }
+.name:hover { color: var(--p-primary-color); text-decoration: underline; }
+.actions { display: flex; justify-content: flex-end; }
+.dform { display: flex; flex-direction: column; gap: .9rem; }
+.empty { padding: 1.5rem; text-align: center; }
+.mb { margin-bottom: .75rem; }
 </style>
