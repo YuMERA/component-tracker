@@ -269,7 +269,10 @@
     "primary_source": "Primary data source",
     "primary_source_hint": "When the same part exists at several services, data is taken from this one; the others only fill in what is missing. In the lookup you can still pick another source per field.",
     "primary": "Primary",
-    "key_where": "Online lookup needs an API key from Mouser or Element14. You get one by registering for free on their website:"
+    "key_where": "Online lookup needs an API key from Mouser or Element14. You get one by registering for free on their website:",
+    "support": "Support the project",
+    "support_text": "Component Tracker is free. If it helps you in your workshop, you can support further development.",
+    "support_button": "Support via PayPal"
   },
   "import": {
     "title": "Import components",

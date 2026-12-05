@@ -120,7 +120,7 @@ a <b>Obriši trajno</b> je briše zauvek. Oba traže potvrdu.</li>
         },
         {
             id: 'settings', title: 'Podešavanja i backup', img: 'settings',
-            caption: 'Podešavanja: izgled, API ključevi, lokalni fajlovi, backup i ažuriranja.',
+            caption: 'Podešavanja: levo izgled, API ključevi i podrška, desno backup, lokalni fajlovi i o aplikaciji.',
             html: `
 <ul>
 <li><b>Izgled</b>: tema, veličina slova i jezik.</li>
@@ -129,6 +129,7 @@ a <b>Obriši trajno</b> je briše zauvek. Oba traže potvrdu.</li>
 <li><b>Lokalni fajlovi</b>: slike se čuvaju na računaru, pa rade i bez interneta. Datasheet možeš sačuvati dugmetom pored linka.</li>
 <li><b>Backup</b>: <b>Napravi backup</b> pravi kompletnu kopiju baze koju možeš i da preuzmeš. Pravi ga redovno i čuvaj i van računara.</li>
 <li><b>O aplikaciji</b>: verzija, folder sa podacima i provera da li postoji nova verzija.</li>
+<li><b>Podrži projekat</b>: aplikacija je besplatna – ako ti koristi, razvoj možeš da podržiš preko PayPal-a.</li>
 </ul>
 <p class="tip">Nova verzija se instalira isto kao prva – pokreneš novi setup preko stare. Podaci ostaju, a baza se pre toga sama kopira u backup.</p>`
         }
@@ -249,7 +250,7 @@ and <b>Delete permanently</b> removes it for good. Both ask for confirmation.</l
         },
         {
             id: 'settings', title: 'Settings and backup', img: 'settings',
-            caption: 'Settings: appearance, API keys, local files, backup and updates.',
+            caption: 'Settings: appearance, API keys and support on the left; backup, local files and about on the right.',
             html: `
 <ul>
 <li><b>Appearance</b>: theme, text size and language.</li>
@@ -258,6 +259,7 @@ The <b>primary source</b> decides whose data is used when the same part exists a
 <li><b>Local files</b>: images are stored on the computer, so they work without internet. You can save a datasheet with the button next to its link.</li>
 <li><b>Backup</b>: <b>Create backup</b> makes a complete copy of the database that you can also download. Make one regularly and keep a copy off the computer.</li>
 <li><b>About</b>: version, data folder and a check for a new version.</li>
+<li><b>Support the project</b>: the app is free – if it helps you, you can support its development via PayPal.</li>
 </ul>
 <p class="tip">A new version is installed the same way as the first one – run the new setup over the old one. Your data stays, and the database is copied to a backup first.</p>`
         }

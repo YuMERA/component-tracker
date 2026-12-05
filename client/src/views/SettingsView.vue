@@ -111,134 +111,152 @@ const latestInfo = () => {
 </script>
 
 <template>
-    <div class="page narrow">
+    <div class="page wide">
         <div class="page-head"><h1>{{ t('nav.settings') }}</h1></div>
 
-        <!-- IZGLED -->
-        <section class="card card-pad">
-            <h3>{{ t('settings.appearance') }}</h3>
-            <div class="setting">
-                <span>{{ t('settings.theme') }}</span>
-                <SelectButton :modelValue="mode" @update:modelValue="v => v && setTheme(v)" :options="themes" optionValue="value" :allowEmpty="false">
-                    <template #option="{ option }"><i :class="option.icon" /> {{ t(`settings.theme_${option.value}`) }}</template>
-                </SelectButton>
-            </div>
-            <div class="setting">
-                <span>{{ t('settings.text_size') }}</span>
-                <SelectButton :modelValue="textSize" @update:modelValue="v => v && setTextSize(v)" :options="textSizes" optionValue="value" :allowEmpty="false">
-                    <template #option="{ option }"><span :class="'ts-' + option.value">A</span> {{ t('settings.text_' + option.value) }}</template>
-                </SelectButton>
-            </div>
-            <div class="setting">
-                <span>{{ t('settings.language') }}</span>
-                <SelectButton :modelValue="locale" @update:modelValue="v => v && setLocale(v)" :options="languages"
-                              optionLabel="label" optionValue="value" :allowEmpty="false" />
-            </div>
-        </section>
+        <!-- dve kolone na širem ekranu: levo podešavanja, desno podaci i aplikacija -->
+        <div class="cols">
+            <div class="col">
+            <!-- IZGLED -->
+            <section class="card card-pad">
+                <h3>{{ t('settings.appearance') }}</h3>
+                <div class="setting">
+                    <span>{{ t('settings.theme') }}</span>
+                    <SelectButton :modelValue="mode" @update:modelValue="v => v && setTheme(v)" :options="themes" optionValue="value" :allowEmpty="false">
+                        <template #option="{ option }"><i :class="option.icon" /> {{ t(`settings.theme_${option.value}`) }}</template>
+                    </SelectButton>
+                </div>
+                <div class="setting">
+                    <span>{{ t('settings.text_size') }}</span>
+                    <SelectButton :modelValue="textSize" @update:modelValue="v => v && setTextSize(v)" :options="textSizes" optionValue="value" :allowEmpty="false">
+                        <template #option="{ option }"><span :class="'ts-' + option.value">A</span> {{ t('settings.text_' + option.value) }}</template>
+                    </SelectButton>
+                </div>
+                <div class="setting">
+                    <span>{{ t('settings.language') }}</span>
+                    <SelectButton :modelValue="locale" @update:modelValue="v => v && setLocale(v)" :options="languages"
+                                  optionLabel="label" optionValue="value" :allowEmpty="false" />
+                </div>
+            </section>
 
-        <!-- API SERVISI -->
-        <section id="api" class="card card-pad">
-            <h3>{{ t('settings.api_services') }}</h3>
-            <p class="muted">{{ t('settings.api_intro') }}</p>
-            <p class="muted keywhere">{{ t('settings.key_where') }}
-                <template v-for="([name, url], i) in KEY_PAGES" :key="name">{{ i ? ' · ' : ' ' }}<a :href="url" target="_blank" rel="noopener">{{ name }} <i class="pi pi-external-link" /></a></template>
-            </p>
-            <!-- čiji se podaci uzimaju kad isti deo postoji kod više servisa -->
-            <div class="setting primary">
-                <span>{{ t('settings.primary_source') }}
-                    <span class="muted small block">{{ t('settings.primary_source_hint') }}</span></span>
-                <SelectButton :modelValue="primaryId" :options="services.filter(s => s.supported)" optionLabel="name" optionValue="id"
-                              :allowEmpty="false" @update:modelValue="v => v && setPrimary(v)" />
+            <!-- API SERVISI -->
+            <section id="api" class="card card-pad">
+                <h3>{{ t('settings.api_services') }}</h3>
+                <p class="muted">{{ t('settings.api_intro') }}</p>
+                <p class="muted keywhere">{{ t('settings.key_where') }}
+                    <template v-for="([name, url], i) in KEY_PAGES" :key="name">{{ i ? ' · ' : ' ' }}<a :href="url" target="_blank" rel="noopener">{{ name }} <i class="pi pi-external-link" /></a></template>
+                </p>
+                <!-- čiji se podaci uzimaju kad isti deo postoji kod više servisa -->
+                <div class="setting primary">
+                    <span>{{ t('settings.primary_source') }}
+                        <span class="muted small block">{{ t('settings.primary_source_hint') }}</span></span>
+                    <SelectButton :modelValue="primaryId" :options="services.filter(s => s.supported)" optionLabel="name" optionValue="id"
+                                  :allowEmpty="false" @update:modelValue="v => v && setPrimary(v)" />
+                </div>
+                <div v-for="s in services" :key="s.id" class="service">
+                    <div class="row">
+                        <strong class="grow">{{ s.name }} <span class="muted small">{{ s.endpoint }}</span></strong>
+                        <Tag v-if="s.id === primaryId" :value="t('settings.primary')" severity="success" />
+                        <Tag v-if="!s.supported" :value="t('settings.not_supported')" severity="secondary" />
+                        <ToggleSwitch :modelValue="s.is_active" :disabled="!s.has_key"
+                                      @update:modelValue="v => updateService(s, { is_active: v })" v-tooltip="t('settings.enabled')" />
+                    </div>
+                    <div class="row key">
+                        <span class="muted small">{{ s.has_key ? t('settings.key_saved', { hint: s.key_hint }) : t('settings.no_key') }}</span>
+                        <Password v-model="keyDraft[s.id]" :feedback="false" toggleMask :placeholder="t('settings.new_key')" class="grow" inputClass="mono" fluid />
+                        <Button :label="t('common.save')" size="small" :disabled="!keyDraft[s.id]" @click="updateService(s, { api_key: keyDraft[s.id], is_active: true })" />
+                        <Button :label="t('settings.test')" size="small" severity="secondary" outlined :disabled="!s.is_active"
+                                :loading="testing[s.id]" @click="testService(s)" />
+                    </div>
+                    <Message v-if="testResult[s.id]" :severity="testResult[s.id].ok ? 'success' : 'error'" size="small" class="mt">
+                        {{ testResult[s.id].ok ? t('settings.test_ok', { n: testResult[s.id].count }) : t('settings.test_failed', { error: testResult[s.id].error }) }}
+                    </Message>
+                </div>
+                <div class="row mt">
+                    <Button :label="t('settings.clear_cache')" icon="pi pi-eraser" size="small" severity="secondary" text
+                            :loading="busy.cache" @click="clearCache" v-tooltip="t('settings.clear_cache_hint')" />
+                </div>
+            </section>
+
+            <!-- PODRŠKA (PayPal) -->
+            <section class="card card-pad support">
+                <h3>{{ t('settings.support') }}</h3>
+                <p class="muted">{{ t('settings.support_text') }}</p>
+                <Button as="a" href="https://paypal.me/yumera" target="_blank" rel="noopener" icon="pi pi-paypal"
+                        :label="t('settings.support_button')" />
+            </section>
             </div>
-            <div v-for="s in services" :key="s.id" class="service">
+            <div class="col">
+            <!-- BACKUP -->
+            <section class="card card-pad">
+                <h3>{{ t('settings.backup') }}</h3>
+                <!-- na telefonu Kanta nije u donjem meniju -->
+                <div class="mobile-links">
+                    <router-link to="/trash"><i class="pi pi-trash" /> {{ t('nav.trash') }}<span v-if="store.trashCount"> ({{ store.trashCount }})</span></router-link>
+                    <router-link to="/guide"><i class="pi pi-book" /> {{ t('nav.guide') }}</router-link>
+                </div>
+                <p v-if="backup" class="muted">
+                    {{ t('settings.backup_intro', { size: size(backup.db_size) }) }}<br />
+                    <span class="mono small">{{ backup.folder }}</span>
+                </p>
+                <Button :label="t('settings.backup_now')" icon="pi pi-save" :loading="busy.backup" @click="makeBackup" />
+                <div v-if="backup?.backups.length" class="backups">
+                    <div v-for="b in backup.backups.slice(0, 10)" :key="b.name" class="row brow">
+                        <i class="pi pi-database muted" />
+                        <span class="grow mono small ellipsis">{{ b.name }}</span>
+                        <span class="muted small">{{ fmtDate(b.created_at) }} · {{ size(b.size) }}</span>
+                        <Button as="a" :href="`/api/backup/${encodeURIComponent(b.name)}`" icon="pi pi-download" text rounded size="small"
+                                severity="secondary" v-tooltip="t('settings.download')" />
+                        <Button icon="pi pi-trash" text rounded size="small" severity="danger" @click="removeBackup(b)" />
+                    </div>
+                </div>
+                <p class="muted small mt">{{ t('settings.restore_hint') }}</p>
+            </section>
+
+            <!-- LOKALNI FAJLOVI -->
+            <section class="card card-pad">
+                <h3>{{ t('settings.local_files') }}</h3>
+                <p class="muted">{{ t('settings.local_files_intro') }}</p>
+                <Button :label="t('settings.cache_images')" icon="pi pi-images" severity="secondary" outlined
+                        :loading="busy.images" @click="cacheImages" />
+            </section>
+
+            <!-- O APLIKACIJI -->
+            <section v-if="system" class="card card-pad">
+                <h3>{{ t('settings.about') }}</h3>
                 <div class="row">
-                    <strong class="grow">{{ s.name }} <span class="muted small">{{ s.endpoint }}</span></strong>
-                    <Tag v-if="s.id === primaryId" :value="t('settings.primary')" severity="success" />
-                    <Tag v-if="!s.supported" :value="t('settings.not_supported')" severity="secondary" />
-                    <ToggleSwitch :modelValue="s.is_active" :disabled="!s.has_key"
-                                  @update:modelValue="v => updateService(s, { is_active: v })" v-tooltip="t('settings.enabled')" />
+                    <span class="grow">Component Tracker <strong>v{{ system.version }}</strong> <span class="muted small">· Node {{ system.node }}</span></span>
+                    <Button :label="t('settings.check_update')" icon="pi pi-refresh" size="small" severity="secondary" outlined
+                            :loading="busy.update" @click="checkUpdate" />
                 </div>
-                <div class="row key">
-                    <span class="muted small">{{ s.has_key ? t('settings.key_saved', { hint: s.key_hint }) : t('settings.no_key') }}</span>
-                    <Password v-model="keyDraft[s.id]" :feedback="false" toggleMask :placeholder="t('settings.new_key')" class="grow" inputClass="mono" fluid />
-                    <Button :label="t('common.save')" size="small" :disabled="!keyDraft[s.id]" @click="updateService(s, { api_key: keyDraft[s.id], is_active: true })" />
-                    <Button :label="t('settings.test')" size="small" severity="secondary" outlined :disabled="!s.is_active"
-                            :loading="testing[s.id]" @click="testService(s)" />
-                </div>
-                <Message v-if="testResult[s.id]" :severity="testResult[s.id].ok ? 'success' : 'error'" size="small" class="mt">
-                    {{ testResult[s.id].ok ? t('settings.test_ok', { n: testResult[s.id].count }) : t('settings.test_failed', { error: testResult[s.id].error }) }}
+                <Message v-if="system.update.available" severity="info" class="mt">
+                    <strong>{{ t('settings.update_available') }}: v{{ system.update.latest }}</strong>
+                    <span v-if="latestInfo()"> – {{ latestInfo().title }}</span>
+                    <ul v-if="latestInfo()?.features?.length"><li v-for="f in latestInfo().features" :key="f">{{ f }}</li></ul>
+                    <a v-if="system.update.download_url" :href="system.update.download_url" target="_blank" rel="noopener">{{ t('settings.download') }}</a>
                 </Message>
-            </div>
-            <div class="row mt">
-                <Button :label="t('settings.clear_cache')" icon="pi pi-eraser" size="small" severity="secondary" text
-                        :loading="busy.cache" @click="clearCache" v-tooltip="t('settings.clear_cache_hint')" />
-            </div>
-        </section>
-
-        <!-- LOKALNI FAJLOVI -->
-        <section class="card card-pad">
-            <h3>{{ t('settings.local_files') }}</h3>
-            <p class="muted">{{ t('settings.local_files_intro') }}</p>
-            <Button :label="t('settings.cache_images')" icon="pi pi-images" severity="secondary" outlined
-                    :loading="busy.images" @click="cacheImages" />
-        </section>
-
-        <!-- BACKUP -->
-        <section class="card card-pad">
-            <h3>{{ t('settings.backup') }}</h3>
-            <!-- na telefonu Kanta nije u donjem meniju -->
-            <div class="mobile-links">
-                <router-link to="/trash"><i class="pi pi-trash" /> {{ t('nav.trash') }}<span v-if="store.trashCount"> ({{ store.trashCount }})</span></router-link>
-                <router-link to="/guide"><i class="pi pi-book" /> {{ t('nav.guide') }}</router-link>
-            </div>
-            <p v-if="backup" class="muted">
-                {{ t('settings.backup_intro', { size: size(backup.db_size) }) }}<br />
-                <span class="mono small">{{ backup.folder }}</span>
-            </p>
-            <Button :label="t('settings.backup_now')" icon="pi pi-save" :loading="busy.backup" @click="makeBackup" />
-            <div v-if="backup?.backups.length" class="backups">
-                <div v-for="b in backup.backups.slice(0, 10)" :key="b.name" class="row brow">
-                    <i class="pi pi-database muted" />
-                    <span class="grow mono small ellipsis">{{ b.name }}</span>
-                    <span class="muted small">{{ fmtDate(b.created_at) }} · {{ size(b.size) }}</span>
-                    <Button as="a" :href="`/api/backup/${encodeURIComponent(b.name)}`" icon="pi pi-download" text rounded size="small"
-                            severity="secondary" v-tooltip="t('settings.download')" />
-                    <Button icon="pi pi-trash" text rounded size="small" severity="danger" @click="removeBackup(b)" />
+                <p v-else-if="system.update.error" class="muted small mt">{{ t('settings.update_error', { error: system.update.error }) }}</p>
+                <p v-else-if="system.update.latest" class="muted small mt"><i class="pi pi-check-circle" /> {{ t('settings.up_to_date') }}</p>
+                <p v-if="system.lan_urls.length" class="muted small mt">{{ t('settings.lan', { urls: system.lan_urls.join(', ') }) }}</p>
+                <p class="muted small">{{ t('settings.data_dir') }}: <span class="mono">{{ system.data_dir }}</span></p>
+                <div class="author">
+                    <img src="/favicon.svg" alt="" />
+                    <span>© {{ new Date().getFullYear() }} mera-system ·
+                        <a href="https://mera-system.com" target="_blank" rel="noopener">mera-system.com</a>
+                        <span class="muted"> · {{ t('settings.license') }} CC BY-NC 4.0</span></span>
                 </div>
+            </section>
             </div>
-            <p class="muted small mt">{{ t('settings.restore_hint') }}</p>
-        </section>
-
-        <!-- O APLIKACIJI -->
-        <section v-if="system" class="card card-pad">
-            <h3>{{ t('settings.about') }}</h3>
-            <div class="row">
-                <span class="grow">Component Tracker <strong>v{{ system.version }}</strong> <span class="muted small">· Node {{ system.node }}</span></span>
-                <Button :label="t('settings.check_update')" icon="pi pi-refresh" size="small" severity="secondary" outlined
-                        :loading="busy.update" @click="checkUpdate" />
-            </div>
-            <Message v-if="system.update.available" severity="info" class="mt">
-                <strong>{{ t('settings.update_available') }}: v{{ system.update.latest }}</strong>
-                <span v-if="latestInfo()"> – {{ latestInfo().title }}</span>
-                <ul v-if="latestInfo()?.features?.length"><li v-for="f in latestInfo().features" :key="f">{{ f }}</li></ul>
-                <a v-if="system.update.download_url" :href="system.update.download_url" target="_blank" rel="noopener">{{ t('settings.download') }}</a>
-            </Message>
-            <p v-else-if="system.update.error" class="muted small mt">{{ t('settings.update_error', { error: system.update.error }) }}</p>
-            <p v-else-if="system.update.latest" class="muted small mt"><i class="pi pi-check-circle" /> {{ t('settings.up_to_date') }}</p>
-            <p v-if="system.lan_urls.length" class="muted small mt">{{ t('settings.lan', { urls: system.lan_urls.join(', ') }) }}</p>
-            <p class="muted small">{{ t('settings.data_dir') }}: <span class="mono">{{ system.data_dir }}</span></p>
-            <div class="author">
-                <img src="/favicon.svg" alt="" />
-                <span>© {{ new Date().getFullYear() }} mera-system ·
-                    <a href="https://mera-system.com" target="_blank" rel="noopener">mera-system.com</a>
-                    <span class="muted"> · {{ t('settings.license') }} CC BY-NC 4.0</span></span>
-            </div>
-        </section>
+        </div>
     </div>
 </template>
 
 <style scoped>
-.narrow { max-width: 52rem; }
+.wide { max-width: 110rem; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
+.col { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+@media (min-width: 1200px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.support p { margin-top: 0; }
 .setting { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .4rem 0; flex-wrap: wrap; }
 .setting.primary { margin-bottom: .25rem; }
 .block { display: block; font-weight: normal; max-width: 34rem; }
