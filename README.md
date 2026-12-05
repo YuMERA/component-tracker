@@ -61,7 +61,7 @@ Phones on the same Wi-Fi can open the app at the computer's address, e.g. `http:
 ![Component panel](client/public/guide-shots/en/component.webp)
 
 **Components and stock**
-- Fast list with search (several words at once), filters for stock status, categories and nested locations, and sorting
+- Fast list with search (several words at once), filters for stock status, categories with subcategories and nested locations, and sorting
 - Active filters shown as chips above the table; rows per page and sorting are remembered
 - Quick `− / +` stock changes right in the list (Shift = ±10)
 - Side panel for viewing and editing without leaving the list; `Ctrl+S` saves
@@ -73,6 +73,7 @@ Phones on the same Wi-Fi can open the app at the computer's address, e.g. `http:
 
 **Locations and QR labels**
 - Nested locations (Cabinet › Drawer › Box), created on the fly by typing a path
+- Two-level categories (MOSFET › Power, Capacitors › Ceramic); a main category also shows its subcategories
 - Printable QR labels – scanning one opens that location's components on a phone
 
 **Online lookup (Mouser / Element14)**
