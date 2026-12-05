@@ -61,7 +61,7 @@ i popunjava proizvođača, kućište, opis, sliku i datasheet.</p>
 <li><b>Pretraga</b> traži po nazivu, MPN-u, kućištu, lokaciji i opisu – može više reči odjednom (npr. „mosfet to-220”).
 <kbd>Esc</kbd> ili × briše pretragu.</li>
 <li><b>Filteri</b> levo: stanje (malo / nema), kategorije i lokacije. Broj pored svake stavke kaže koliko komponenti ima.
-Klik na glavnu kategoriju (npr. Capacitors) prikazuje i sve njene potkategorije.</li>
+Klik na glavnu kategoriju (npr. Capacitors) prikazuje i sve njene potkategorije, a strelica ▸ pored nje otvara spisak potkategorija.</li>
 <li><b>− i +</b> pored količine menjaju stanje odmah (sa <kbd>Shift</kbd> za 10 komada). Svaka promena ide u istoriju.</li>
 <li>Klik na naslov kolone sortira. Broj redova i sortiranje se pamte.</li>
 <li>Štikliraj više komponenti za <b>masovne akcije</b>: premeštanje na drugu lokaciju, promena kategorije ili brisanje.</li>
@@ -194,7 +194,7 @@ Without a key the app works normally, just without this lookup.</li>
 <li><b>Search</b> looks in the name, MPN, package, location and description – several words at once work (e.g. "mosfet to-220").
 <kbd>Esc</kbd> or × clears the search.</li>
 <li><b>Filters</b> on the left: stock (low / out), categories and locations. The number next to each item tells how many components it has.
-Clicking a main category (e.g. Capacitors) also shows all its subcategories.</li>
+Clicking a main category (e.g. Capacitors) also shows all its subcategories; the arrow ▸ next to it opens the list of subcategories.</li>
 <li><b>− and +</b> next to the quantity change the stock immediately (with <kbd>Shift</kbd> by 10). Every change goes into the history.</li>
 <li>Click a column header to sort. Rows per page and sorting are remembered.</li>
 <li>Tick several components for <b>bulk actions</b>: move to another location, change category or delete.</li>

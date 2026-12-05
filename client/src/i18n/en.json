@@ -23,7 +23,9 @@
     "save": "Save",
     "saved": "Saved",
     "search": "Search",
-    "clear": "Clear"
+    "clear": "Clear",
+    "expand": "Expand",
+    "collapse": "Collapse"
   },
   "status": {
     "all": "All",
