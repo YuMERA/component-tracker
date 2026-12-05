@@ -255,6 +255,22 @@ function page(cdp) {
     };
 }
 
+// Podešavanja na slici: primer adrese u mreži i putanje do foldera umesto pravih (izvršava se u pregledaču)
+function maskSettings() {
+    const lan = 'http://192.168.1.10:3000';
+    for (const el of document.querySelectorAll('.main p')) {
+        if (/http:\/\/\d+\.\d+\.\d+\.\d+:\d+/.test(el.textContent)) {
+            el.innerHTML = el.innerHTML.replace(/http:\/\/\d+\.\d+\.\d+\.\d+:\d+(, http:\/\/\d+\.\d+\.\d+\.\d+:\d+)*/, lan);
+        }
+    }
+    for (const el of document.querySelectorAll('.main .mono')) {
+        if (/^[A-Z]:\\/.test(el.textContent.trim())) {
+            el.textContent = /backups$/.test(el.textContent.trim()) ? 'C:\\ProgramData\\ComponentTracker\\backups' : 'C:\\ProgramData\\ComponentTracker';
+        }
+    }
+    return true;
+}
+
 // ---------------------------------------------------------------------
 // Snimanje ekrana jednog jezika
 // ---------------------------------------------------------------------
@@ -340,7 +356,11 @@ async function screens(lang) {
         await p.shot(out('import'));
 
         await p.goto('/trash'); await p.shot(out('trash'));
-        await p.goto('/settings'); await p.shot(out('settings'));
+        await p.goto('/settings');
+        // primeri umesto prave adrese računara u mreži i stvarnih putanja do foldera
+        await p.evaluate(`(${maskSettings.toString()})()`);
+        await sleep(200);
+        await p.shot(out('settings'));
 
         // telefon
         await p.size(390, 844, true);

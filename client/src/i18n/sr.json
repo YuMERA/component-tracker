@@ -269,7 +269,10 @@
     "primary_source": "Glavni izvor podataka",
     "primary_source_hint": "Kad isti deo postoji kod više servisa, podaci se uzimaju odavde, a ostali popunjavaju samo ono što nedostaje. U pretrazi se za svako polje može izabrati i drugi izvor.",
     "primary": "Glavni",
-    "key_where": "Za pretragu online potreban je API ključ kod Mouser-a ili Element14. Ključ se dobija besplatnom registracijom na njihovom sajtu:"
+    "key_where": "Za pretragu online potreban je API ključ kod Mouser-a ili Element14. Ključ se dobija besplatnom registracijom na njihovom sajtu:",
+    "support": "Podrži projekat",
+    "support_text": "Component Tracker je besplatan. Ako ti koristi u radionici, možeš da podržiš dalji razvoj.",
+    "support_button": "Podrži preko PayPal-a"
   },
   "import": {
     "title": "Uvoz komponenti",
