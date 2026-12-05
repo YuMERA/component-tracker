@@ -41,7 +41,7 @@
     "package": "Package",
     "package_placeholder": "e.g. TO-220, 0805",
     "category": "Category",
-    "category_placeholder": "Pick or type a new one",
+    "category_placeholder": "Pick or type, e.g. MOSFET › Power",
     "location": "Location",
     "quantity": "Quantity",
     "stock": "Stock",
@@ -217,11 +217,18 @@
     "print": "Print"
   },
   "categories": {
-    "new_placeholder": "New category…",
-    "edit_hint": "Click a category name to rename it, press Enter to confirm.",
     "delete_title": "Delete category",
     "delete_text": "Category \"{name}\" has {n} components.",
-    "move_to": "Move components to"
+    "move_to": "Move components to",
+    "add": "New category",
+    "add_child": "Add subcategory",
+    "edit": "Edit category",
+    "parent": "Belongs to",
+    "main_level": "— main category —",
+    "empty": "No categories yet.",
+    "intro": "Categories have two levels: category › subcategory (e.g. MOSFET › Power). A subcategory is a kind of part – package and voltage have their own fields.",
+    "has_children": "It has {n} subcategories, so it stays a main category.",
+    "delete_children": "Its subcategories ({n}) become main categories. Restoring it from the Trash moves them back."
   },
   "settings": {
     "appearance": "Appearance",
