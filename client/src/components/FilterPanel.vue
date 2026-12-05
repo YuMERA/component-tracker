@@ -14,11 +14,13 @@ const statusCounts = computed(() => {
     return s;
 });
 
+// Kategorije kao stablo (kategorija › potkategorija); broj glavne uključuje i potkategorije
 const categoryItems = computed(() => {
     const counts = new Map();
     for (const c of store.components) counts.set(c.category_id ?? 'none', (counts.get(c.category_id ?? 'none') || 0) + 1);
+    const total = cat => (counts.get(cat.id) || 0) + store.categories.filter(x => x.parent_id === cat.id).reduce((s, x) => s + (counts.get(x.id) || 0), 0);
     const items = store.categories
-        .map(cat => ({ id: cat.id, name: cat.name, count: counts.get(cat.id) || 0 }))
+        .map(cat => ({ id: cat.id, name: cat.name, depth: cat.parent_id ? 1 : 0, count: total(cat) }))
         .filter(i => i.count);
     if (counts.get('none')) items.push({ id: 'none', name: t('filters.no_category'), count: counts.get('none'), muted: true });
     return items;
@@ -79,7 +81,8 @@ function reset() {
 
         <h4>{{ t('nav.categories') }}</h4>
         <button v-for="c in categoryItems" :key="c.id" class="item" :class="{ active: filters.categories.includes(c.id), muted: c.muted }"
-                @click="toggle('categories', c.id)">
+                :style="{ paddingLeft: `${0.5 + (c.depth || 0) * 0.9}rem` }" @click="toggle('categories', c.id)">
+            <i v-if="c.depth" class="pi pi-angle-right" />
             <span class="grow name">{{ c.name }}</span> <span class="count">{{ c.count }}</span>
         </button>
 

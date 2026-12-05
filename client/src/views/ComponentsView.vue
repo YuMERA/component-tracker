@@ -21,7 +21,7 @@ import FilterPanel from '../components/FilterPanel.vue';
 import ImportDialog from '../components/ImportDialog.vue';
 import QtyCell from '../components/QtyCell.vue';
 import { api } from '../api.js';
-import { store, loadAll, notifyTrashed, openComponent, dropComponents, stockStatus, imageSrc, locationWithChildren } from '../store.js';
+import { store, loadAll, notifyTrashed, openComponent, dropComponents, stockStatus, imageSrc, locationWithChildren, categoryWithChildren } from '../store.js';
 import { exportCsv, exportTxt } from '../export.js';
 
 const { t } = useI18n();
@@ -54,7 +54,7 @@ const activeChips = computed(() => {
     if (f.status !== 'all') chips.push({ key: 'status', icon: 'pi pi-exclamation-circle', label: t(`status.${f.status}`),
         remove: () => (f.status = 'all') });
     for (const id of f.categories) chips.push({ key: `c${id}`, icon: 'pi pi-tag',
-        label: id === 'none' ? t('filters.no_category') : store.categories.find(c => c.id === id)?.name ?? '?',
+        label: id === 'none' ? t('filters.no_category') : store.categories.find(c => c.id === id)?.path ?? '?',
         remove: () => f.categories.splice(f.categories.indexOf(id), 1) });
     for (const id of f.locations) chips.push({ key: `l${id}`, icon: 'pi pi-map-marker',
         label: id === 'none' ? t('filters.no_location') : store.locations.find(l => l.id === id)?.path ?? '?',
@@ -82,7 +82,12 @@ watch([rows, sortField, sortOrder], () => {
 const filtered = computed(() => {
     const f = filters.value;
     const tokens = f.q.toLowerCase().split(/\s+/).filter(Boolean);
-    const cats = new Set(f.categories);
+    // izabrana kategorija uključuje i svoje potkategorije
+    const cats = new Set();
+    for (const id of f.categories) {
+        if (id === 'none') cats.add('none');
+        else for (const x of categoryWithChildren(id)) cats.add(x);
+    }
     // izabrana lokacija uključuje i sve svoje podlokacije
     const locs = new Set();
     for (const id of f.locations) {
@@ -209,7 +214,7 @@ const hideImage = e => (e.target.style.display = 'none');
                         :placeholder="t('bulk.location_placeholder')" class="bulk-select" />
                 <Button :label="t('bulk.move')" icon="pi pi-box" size="small" outlined :disabled="!bulkLocation"
                         @click="runBulk('location', bulkLocation)" v-tooltip.bottom="t('bulk.move_hint')" />
-                <Select v-model="bulkCategory" :options="store.categories" optionLabel="name" optionValue="id" filter
+                <Select v-model="bulkCategory" :options="store.categories" optionLabel="path" optionValue="id" filter
                         :placeholder="t('bulk.category_placeholder')" class="bulk-select" />
                 <Button :label="t('bulk.set_category')" icon="pi pi-tag" size="small" outlined :disabled="!bulkCategory"
                         @click="runBulk('category', bulkCategory)" />
