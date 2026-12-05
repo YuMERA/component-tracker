@@ -1,6 +1,6 @@
 {
-  "latest_version": "3.0.2",
-  "download_url": "https://github.com/YuMERA/component-tracker/releases/tag/v3.0.2",
+  "latest_version": "3.1.0",
+  "download_url": "https://github.com/YuMERA/component-tracker/releases/tag/v3.1.0",
   "versions": [
     {
       "version": "1.0.0",
@@ -103,6 +103,30 @@
         "features": [
           "Šta je novo u svakoj verziji sada se prikazuje na jeziku koji si izabrao (srpski ili engleski).",
           "Sve iz 3.0.1: Kanta, uvoz iz Excel-a, Kopiraj kao novu i Uputstvo u aplikaciji."
+        ]
+      }
+    },
+    {
+      "version": "3.1.0",
+      "released_at": "2026-12-05",
+      "title": "Subcategories and collapsible trees",
+      "features": [
+        "Categories have two levels: category › subcategory (e.g. MOSFET › Power); a main category also shows all its subcategories.",
+        "Categories and locations in the filters and on their screens are collapsible trees – the arrow opens a branch, open branches are remembered.",
+        "Settings in two columns, with a Support the project card.",
+        "Table sorts by one column at a time, alphabetically like Excel; select all selects every filtered row.",
+        "Tooltips open above buttons and confirmation windows have a fixed width.",
+        "Fixes: broken image icons hidden, number format follows the app language."
+      ],
+      "sr": {
+        "title": "Potkategorije i stabla koja se otvaraju",
+        "features": [
+          "Kategorije imaju dva nivoa: kategorija › potkategorija (npr. MOSFET › Power); glavna kategorija prikazuje i sve svoje potkategorije.",
+          "Kategorije i lokacije u filterima i na svojim ekranima su stabla koja se otvaraju strelicom; otvorene grane se pamte.",
+          "Podešavanja u dve kolone, sa delom Podrži projekat.",
+          "Tabela se sortira po jednoj koloni, abecedno kao u Excel-u; „izaberi sve” bira sve filtrirane komponente.",
+          "Objašnjenja (tooltip) se otvaraju iznad dugmadi, a prozori za potvrdu imaju stalnu širinu.",
+          "Ispravke: sakrivene ikone pokvarenih slika, brojevi po jeziku aplikacije."
         ]
       }
     }
