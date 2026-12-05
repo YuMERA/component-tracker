@@ -115,6 +115,11 @@ const MIGRATIONS = [
                 deleted_at DATETIME DEFAULT CURRENT_TIMESTAMP
             );
         `);
+    },
+    // 4: potkategorije – naziv je jedinstven unutar iste nadređene ("MOSFET › Power" i "Inductors › Power")
+    db => {
+        db.exec('DROP INDEX IF EXISTS ux_categories_name');
+        db.exec('CREATE UNIQUE INDEX ux_categories_name ON categories(IFNULL(parent_id, 0), name COLLATE NOCASE)');
     }
 ];
 

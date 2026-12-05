@@ -38,8 +38,9 @@ export const api = {
     cacheDatasheet: id => post(`/api/components/${id}/cache-datasheet`),
 
     categories: () => get('/api/categories'),
-    createCategory: name => post('/api/categories', { name }),
-    updateCategory: (id, name) => patch(`/api/categories/${id}`, { name }),
+    createCategory: (name, parentId = null) => post('/api/categories', { name, parent_id: parentId }),
+    ensureCategory: path => post('/api/categories/ensure', { path }),
+    updateCategory: (id, data) => patch(`/api/categories/${id}`, data),
     deleteCategory: (id, moveTo) => del(`/api/categories/${id}${moveTo ? `?move_to=${moveTo}` : ''}`),
 
     locations: () => get('/api/locations'),

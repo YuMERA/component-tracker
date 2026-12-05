@@ -18,6 +18,7 @@ import Select from 'primevue/select';
 import Message from 'primevue/message';
 import { api } from '../api.js';
 import { store, reloadCatalog, loadAll, locationWithChildren, notifyTrashed } from '../store.js';
+import { useOpenSet } from '../openState.js';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -35,7 +36,12 @@ const nodes = computed(() => {
     const build = pid => (byParent.get(pid) || []).map(l => ({ key: String(l.id), data: l, children: build(l.id) }));
     return build(0);
 });
-const expandedKeys = ref(Object.fromEntries(store.locations.map(l => [String(l.id), true])));
+// Stablo je zatvoreno; otvorene grane se pamte (isto kao kategorije i filteri)
+const locOpen = useOpenSet('locations.open');
+const expandedKeys = computed({
+    get: () => Object.fromEntries([...locOpen.open.value].map(id => [String(id), true])),
+    set: v => locOpen.setAll(Object.keys(v).filter(k => v[k]).map(Number))
+});
 const selectedKeys = ref({});
 const selectedIds = computed(() => Object.entries(selectedKeys.value).filter(([, v]) => v.checked).map(([k]) => Number(k)));
 
@@ -70,7 +76,7 @@ async function saveLocation() {
     try {
         if (id) await api.updateLocation(id, { name, parent_id, description });
         else await api.createLocation({ name, parent_id, description });
-        if (parent_id) expandedKeys.value[String(parent_id)] = true;
+        if (parent_id) locOpen.add(parent_id);
         dialog.value.visible = false;
         await loadAll();      // putanje lokacija u komponentama se menjaju
     } catch (e) {

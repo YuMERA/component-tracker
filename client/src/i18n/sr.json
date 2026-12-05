@@ -23,7 +23,9 @@
     "save": "Sačuvaj",
     "saved": "Sačuvano",
     "search": "Pretraga",
-    "clear": "Obriši"
+    "clear": "Obriši",
+    "expand": "Otvori",
+    "collapse": "Zatvori"
   },
   "status": {
     "all": "Sve",
@@ -41,7 +43,7 @@
     "package": "Kućište",
     "package_placeholder": "npr. TO-220, 0805",
     "category": "Kategorija",
-    "category_placeholder": "Izaberi ili upiši novu",
+    "category_placeholder": "Izaberi ili upiši, npr. MOSFET › Power",
     "location": "Lokacija",
     "quantity": "Količina",
     "stock": "Stanje",
@@ -217,11 +219,18 @@
     "print": "Štampaj"
   },
   "categories": {
-    "new_placeholder": "Nova kategorija…",
-    "edit_hint": "Klikni na naziv kategorije da ga promeniš, Enter za potvrdu.",
     "delete_title": "Brisanje kategorije",
     "delete_text": "Kategorija „{name}” ima {n} komponenti.",
-    "move_to": "Prebaci komponente u"
+    "move_to": "Prebaci komponente u",
+    "add": "Nova kategorija",
+    "add_child": "Dodaj potkategoriju",
+    "edit": "Izmena kategorije",
+    "parent": "Nalazi se u",
+    "main_level": "— glavna kategorija —",
+    "empty": "Još nema kategorija.",
+    "intro": "Kategorije imaju dva nivoa: kategorija › potkategorija (npr. MOSFET › Power). Potkategorija je vrsta dela – kućište i napon su u svojim poljima.",
+    "has_children": "Ima {n} potkategorija, pa ostaje glavna kategorija.",
+    "delete_children": "Njene potkategorije ({n}) postaju glavne kategorije. Vraćanjem iz Kante se vraćaju pod nju."
   },
   "settings": {
     "appearance": "Izgled",

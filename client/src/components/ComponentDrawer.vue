@@ -135,8 +135,9 @@ async function resolvePayload() {
     const f = form.value;
     let category_id = null;
     if (f.category?.trim()) {
-        const known = store.categories.find(c => c.name.toLowerCase() === f.category.trim().toLowerCase());
-        category_id = known ? known.id : (await api.createCategory(f.category.trim())).id;
+        const typed = f.category.trim().replace(/\s*>\s*/g, ' › ').toLowerCase();
+        const known = store.categories.find(c => c.path.toLowerCase() === typed);
+        category_id = known ? known.id : (await api.ensureCategory(f.category.trim())).id;
     }
     const stock = [];
     for (const r of f.stock) {
@@ -247,7 +248,7 @@ const urlUnchanged = key => saved.value && form.value[key] === (saved.value[key]
 const categorySuggestions = ref([]);
 const searchCategory = e => {
     const q = (e.query || '').toLowerCase();
-    categorySuggestions.value = store.categories.map(c => c.name).filter(n => n.toLowerCase().includes(q));
+    categorySuggestions.value = store.categories.map(c => c.path).filter(n => n.toLowerCase().includes(q));
 };
 
 const addParam = () => form.value.params.push({ name: '', value: '' });

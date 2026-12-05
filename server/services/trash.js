@@ -18,6 +18,7 @@ import { db, tx, parseJson } from '../db/index.js';
 import { config } from '../config.js';
 import { HttpError, findByMpn } from './components.js';
 import { allLocations } from './locations.js';
+import { categoryById } from './categories.js';
 
 const FILE_DIRS = [[config.imagesDir, config.trashImagesDir], [config.datasheetsDir, config.trashDatasheetsDir]];
 
@@ -85,10 +86,19 @@ export function trashCategory(id, moveTo = null) {
     return tx(() => {
         const row = db.prepare('SELECT * FROM categories WHERE id = ?').get(id);
         if (!row) throw new HttpError(404, 'Category not found');
+        const label = categoryById(id)?.path || row.name;
         const components = db.prepare('SELECT id FROM components WHERE category_id = ?').all(id).map(r => r.id);
         db.prepare('UPDATE components SET category_id = ? WHERE category_id = ?').run(moveTo, id);
+        // potkategorije postaju glavne; ako glavna istog naziva već postoji: "Power (MOSFET)"
+        const children = [];
+        for (const ch of db.prepare('SELECT * FROM categories WHERE parent_id = ?').all(id)) {
+            let name = ch.name;
+            if (db.prepare('SELECT 1 FROM categories WHERE parent_id IS NULL AND name = ? COLLATE NOCASE').get(name)) name = `${ch.name} (${row.name})`;
+            db.prepare('UPDATE categories SET parent_id = NULL, name = ? WHERE id = ?').run(name, ch.id);
+            children.push({ id: ch.id, name: ch.name, renamed: name });
+        }
         db.prepare('DELETE FROM categories WHERE id = ?').run(id);
-        return addToTrash('category', row.name, { components: components.length }, { row, components, moveTo });
+        return addToTrash('category', label, { components: components.length, children: children.length }, { row, components, moveTo, children });
     });
 }
 
@@ -148,10 +158,20 @@ function restoreComponent({ row, stock, movements }, force, deletedAt) {
     return { id: row.id, notes: [...new Set(notes)] };
 }
 
-function restoreCategory({ row, components, moveTo }) {
-    // ako je u međuvremenu napravljena kategorija istog naziva, komponente idu u nju
-    const same = db.prepare('SELECT id FROM categories WHERE name = ? COLLATE NOCASE').get(row.name);
-    const id = same ? same.id : (insertRow('categories', row), row.id);
+function restoreCategory({ row, components, moveTo, children = [] }) {
+    const parent = exists('categories', row.parent_id) ? row.parent_id : null;
+    // ako je u međuvremenu napravljena kategorija istog naziva na istom mestu, komponente idu u nju
+    const same = db.prepare('SELECT id FROM categories WHERE IFNULL(parent_id, 0) = ? AND name = ? COLLATE NOCASE').get(parent ?? 0, row.name);
+    const id = same ? same.id : (insertRow('categories', { ...row, parent_id: parent }), row.id);
+    // potkategorije koje su i dalje glavne vraćaju se pod nju, sa starim nazivom
+    if (!same) {
+        for (const ch of children) {
+            const cur = db.prepare('SELECT * FROM categories WHERE id = ?').get(ch.id);
+            if (!cur || cur.parent_id != null || cur.name !== ch.renamed) continue;
+            const taken = db.prepare('SELECT 1 FROM categories WHERE parent_id = ? AND name = ? COLLATE NOCASE').get(id, ch.name);
+            db.prepare('UPDATE categories SET parent_id = ?, name = ? WHERE id = ?').run(id, taken ? ch.renamed : ch.name, ch.id);
+        }
+    }
     const placeholders = components.map(() => '?').join(',');
     if (components.length) {
         // samo one kojima kategorija nije menjana posle brisanja
