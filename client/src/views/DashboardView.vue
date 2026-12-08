@@ -47,7 +47,7 @@ const fmtDate = (s, f = 'short') => d(new Date(s.replace(' ', 'T') + 'Z'), f);
 </script>
 
 <template>
-    <div class="page">
+    <div class="page dash">
         <div class="page-head"><h1>{{ t('nav.dashboard') }}</h1></div>
 
         <div class="cards">
@@ -55,7 +55,7 @@ const fmtDate = (s, f = 'short') => d(new Date(s.replace(' ', 'T') + 'Z'), f);
                 <i :class="c.icon" />
                 <div>
                     <div class="value num">{{ num(c.value) }}</div>
-                    <div class="muted">{{ t(`dashboard.${c.key}`) }}</div>
+                    <div class="muted label">{{ t(`dashboard.${c.key}`) }}</div>
                 </div>
             </router-link>
         </div>
@@ -106,7 +106,16 @@ const fmtDate = (s, f = 'short') => d(new Date(s.replace(' ', 'T') + 'Z'), f);
 </template>
 
 <style scoped>
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .75rem; }
+/* Kartice: 6 u redu kad ima mesta, inače 3 + 3, na telefonu 2 + 2 + 2 – nikad jedna sama u redu.
+   Granice su u rem, pa prate veličinu slova: natpis („Ukupno komada”) uvek staje u jedan red. */
+.dash { container-type: inline-size; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+/* uska kartica (telefon): ikona iznad broja, natpis dobija celu širinu */
+@container (max-width: 41.99rem) { .cards .stat { flex-direction: column; align-items: flex-start; gap: .35rem; padding: .75rem .9rem; } }
+@container (min-width: 42rem) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 84rem) { .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat > div { min-width: 0; }
 .stat { display: flex; align-items: center; gap: .9rem; padding: .9rem 1rem; text-decoration: none; color: inherit; }
 .stat:hover { border-color: var(--p-primary-color); }
 .stat i { font-size: 1.4rem; color: var(--p-primary-color); }
