@@ -255,7 +255,7 @@
     "local_files": "Lokalni fajlovi",
     "local_files_intro": "Slike se čuvaju lokalno automatski pri snimanju komponente, pa rade i bez interneta. Datasheet možeš sačuvati dugmetom pored linka.",
     "cache_images": "Preuzmi sve slike lokalno",
-    "images_done": "Preuzeto {ok} od {total} slika (neuspešno: {failed})",
+    "images_done": "Preuzeto {ok} od {total} slika (neuspešno: {failed}).",
     "backup": "Backup",
     "backup_intro": "Veličina baze: {size}. Backup je kompletna kopija baze napravljena dok aplikacija radi.",
     "backup_now": "Napravi backup",
@@ -281,7 +281,10 @@
     "key_where": "Za pretragu online potreban je API ključ kod Mouser-a ili Element14. Ključ se dobija besplatnom registracijom na njihovom sajtu:",
     "support": "Podrži projekat",
     "support_text": "Component Tracker je besplatan. Ako ti koristi u radionici, možeš da podržiš dalji razvoj.",
-    "support_button": "Podrži preko PayPal-a"
+    "support_button": "Podrži preko PayPal-a",
+    "images_working": "Preuzimam slike…",
+    "images_none": "Sve slike već imaju lokalnu kopiju – nema šta da se preuzme.",
+    "images_failed_hint": "Neuspele se prikazuju sa interneta; pokušaj ponovo kasnije – sajt proizvođača je verovatno bio nedostupan."
   },
   "import": {
     "title": "Uvoz komponenti",

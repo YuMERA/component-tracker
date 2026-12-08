@@ -75,10 +75,15 @@ async function run(key, fn, done) {
     try { await done(await fn()); } catch (e) { error(e); } finally { busy.value[key] = false; }
 }
 
-const cacheImages = () => run('images', api.cacheAllImages, async r => {
-    toast.add({ severity: r.failed ? 'warn' : 'success', summary: t('settings.images_done', r), life: 5000 });
-    await loadAll();
-});
+// Rezultat ostaje ispod dugmeta (poruka u uglu nestane posle par sekundi, a preuzimanje ume da traje)
+const imagesResult = ref(null);
+const cacheImages = () => {
+    imagesResult.value = null;
+    return run('images', api.cacheAllImages, async r => {
+        imagesResult.value = r;
+        await loadAll();
+    });
+};
 const clearCache = () => run('cache', api.clearLookupCache, r => ok(t('settings.cache_cleared', { n: r.removed })));
 
 // --- Backup ----------------------------------------------------------
@@ -217,8 +222,12 @@ const latestInfo = () => {
             <section class="card card-pad">
                 <h3>{{ t('settings.local_files') }}</h3>
                 <p class="muted">{{ t('settings.local_files_intro') }}</p>
-                <Button :label="t('settings.cache_images')" icon="pi pi-images" severity="secondary" outlined
+                <Button :label="busy.images ? t('settings.images_working') : t('settings.cache_images')" icon="pi pi-images" severity="secondary" outlined
                         :loading="busy.images" @click="cacheImages" />
+                <Message v-if="imagesResult" :severity="imagesResult.failed ? 'warn' : 'success'" size="small" class="mt">
+                    {{ imagesResult.total ? t('settings.images_done', imagesResult) : t('settings.images_none') }}
+                    <template v-if="imagesResult.failed"><br />{{ t('settings.images_failed_hint') }}</template>
+                </Message>
             </section>
 
             <!-- O APLIKACIJI -->
