@@ -53,10 +53,8 @@ const fmtDate = (s, f = 'short') => d(new Date(s.replace(' ', 'T') + 'Z'), f);
         <div class="cards">
             <router-link v-for="c in cards" :key="c.key" :to="c.to" class="card stat" :class="c.tone">
                 <i :class="c.icon" />
-                <div>
-                    <div class="value num">{{ num(c.value) }}</div>
-                    <div class="muted label">{{ t(`dashboard.${c.key}`) }}</div>
-                </div>
+                <div class="muted label">{{ t(`dashboard.${c.key}`) }}</div>
+                <div class="value num">{{ num(c.value) }}</div>
             </router-link>
         </div>
 
@@ -106,29 +104,29 @@ const fmtDate = (s, f = 'short') => d(new Date(s.replace(' ', 'T') + 'Z'), f);
 </template>
 
 <style scoped>
-/* Kartice su široke koliko traži najduži natpis, i sve iste širine – ne razvlače se preko ekrana.
-   12rem = najduži natpis „Ukupno komada” (7,3rem; engleski su kraći) + ikona 1,4 + razmak 0,9 + ivice 2.
-   U rem je, pa prati veličinu slova. Ako se natpis produži, poveća se ovaj broj (ili --card-w ispod). */
+/* Kartice i delovi ispod su u ISTOJ mreži kolona sa istim razmakom, pa im se ivice poklapaju:
+     široko:  6 kartica, tačno 2 iznad svakog od 3 dela
+     srednje: 3 + 3 kartice, delovi jedan ispod drugog
+     telefon: 2 + 2 + 2 kartice, delovi jedan ispod drugog
+   Kartici treba najmanje 9,1rem: najduži natpis „Ukupno komada” (6,2rem u .85rem slovima) + mesto za ikonu 1,4 + ivice 1,5.
+   6 × 9,1 + 5 × 1 ≈ 60rem – granica je u rem, pa prati veličinu slova. */
 .dash { container-type: inline-size; }
-.cards { --card-w: 12rem; display: grid; grid-template-columns: repeat(2, var(--card-w)); gap: .75rem; }
-/* lomi se ravnomerno: 6 u redu, inače 3 + 3, inače 2 + 2 + 2 (nikad 5 + 1)
-   6 kartica = 6 × 12 + 5 × 0,75 = 75,75rem;  3 kartice = 3 × 12 + 2 × 0,75 = 37,5rem */
-@container (min-width: 37.5rem) { .cards { grid-template-columns: repeat(3, var(--card-w)); } }
-@container (min-width: 75.75rem) { .cards { grid-template-columns: repeat(6, var(--card-w)); } }
-/* usko (telefon – dve kartice od 12rem ne staju: 2 × 12 + 0,75 = 24,75rem): ikona iznad broja, pa kartica treba samo natpis + ivice */
-@container (max-width: 25rem) {
-    .cards { --card-w: 9.5rem; gap: .5rem; }   /* natpis 7,3 + ivice 1,8 */
-    .cards .stat { flex-direction: column; align-items: flex-start; gap: .35rem; padding: .75rem .9rem; }
+.cards, .grid { display: grid; gap: 1rem; }
+.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid { grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 38rem) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 60rem) {
+    .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-.label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stat > div { min-width: 0; }
-.stat { display: flex; align-items: center; gap: .9rem; padding: .9rem 1rem; text-decoration: none; color: inherit; }
+/* natpis gore (cela širina, mesto desno za ikonu), veliki broj ispod, ikona u gornjem desnom uglu */
+.stat { position: relative; display: block; padding: .8rem .75rem; text-decoration: none; color: inherit; min-width: 0; }
 .stat:hover { border-color: var(--p-primary-color); }
-.stat i { font-size: 1.4rem; color: var(--p-primary-color); }
+.stat .label { font-size: .85rem; padding-right: 1.4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat i { position: absolute; top: .8rem; right: .75rem; font-size: 1.05rem; color: var(--p-primary-color); }
 .stat.warn i { color: var(--p-orange-500); }
 .stat.danger i { color: var(--p-red-500); }
-.value { font-size: 1.5rem; font-weight: 700; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; }
+.value { font-size: 1.5rem; font-weight: 700; line-height: 1.25; margin-top: .15rem; }
 .item { display: flex; align-items: center; gap: .7rem; padding: .45rem .3rem; border-radius: 6px; cursor: pointer; }
 .item:hover { background: var(--p-content-hover-background); }
 .small { font-size: .82rem; }
