@@ -255,7 +255,7 @@
     "local_files": "Local files",
     "local_files_intro": "Images are saved locally when a component is saved, so they work offline. Datasheets can be saved with the button next to the link.",
     "cache_images": "Download all images locally",
-    "images_done": "Downloaded {ok} of {total} images (failed: {failed})",
+    "images_done": "Downloaded {ok} of {total} images (failed: {failed}).",
     "backup": "Backup",
     "backup_intro": "Database size: {size}. A backup is a complete copy of the database made while the app is running.",
     "backup_now": "Create backup",
@@ -281,7 +281,10 @@
     "key_where": "Online lookup needs an API key from Mouser or Element14. You get one by registering for free on their website:",
     "support": "Support the project",
     "support_text": "Component Tracker is free. If it helps you in your workshop, you can support further development.",
-    "support_button": "Support via PayPal"
+    "support_button": "Support via PayPal",
+    "images_working": "Downloading images…",
+    "images_none": "All images already have a local copy – nothing to download.",
+    "images_failed_hint": "Failed ones are shown from the internet; try again later – the manufacturer site was probably unavailable."
   },
   "import": {
     "title": "Import components",
