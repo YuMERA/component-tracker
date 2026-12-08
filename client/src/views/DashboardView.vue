@@ -106,14 +106,16 @@ const fmtDate = (s, f = 'short') => d(new Date(s.replace(' ', 'T') + 'Z'), f);
 </template>
 
 <style scoped>
-/* Kartice: 6 u redu kad ima mesta, inače 3 + 3, na telefonu 2 + 2 + 2 – nikad jedna sama u redu.
-   Granice su u rem, pa prate veličinu slova: natpis („Ukupno komada”) uvek staje u jedan red. */
+/* Kartice su široke koliko traži najduži natpis, i sve iste širine – ne razvlače se preko ekrana.
+   12rem = najduži natpis „Ukupno komada” (7,3rem; engleski su kraći) + ikona 1,4 + razmak 0,9 + ivice 2.
+   U rem je, pa prati veličinu slova. Ako se natpis produži, poveća se ovaj broj (ili --card-w ispod). */
 .dash { container-type: inline-size; }
-.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-/* uska kartica (telefon): ikona iznad broja, natpis dobija celu širinu */
-@container (max-width: 41.99rem) { .cards .stat { flex-direction: column; align-items: flex-start; gap: .35rem; padding: .75rem .9rem; } }
-@container (min-width: 42rem) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@container (min-width: 84rem) { .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.cards { --card-w: 12rem; display: grid; grid-template-columns: repeat(auto-fill, var(--card-w)); gap: .75rem; }
+/* usko (telefon – dve kartice od 12rem ne staju): ikona iznad broja, pa kartica treba samo natpis + ivice */
+@container (max-width: 25rem) {
+    .cards { --card-w: 9.5rem; gap: .5rem; }   /* natpis 7,3 + ivice 1,8 */
+    .cards .stat { flex-direction: column; align-items: flex-start; gap: .35rem; padding: .75rem .9rem; }
+}
 .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stat > div { min-width: 0; }
 .stat { display: flex; align-items: center; gap: .9rem; padding: .9rem 1rem; text-decoration: none; color: inherit; }
