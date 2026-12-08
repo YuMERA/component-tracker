@@ -110,8 +110,12 @@ const fmtDate = (s, f = 'short') => d(new Date(s.replace(' ', 'T') + 'Z'), f);
    12rem = najduži natpis „Ukupno komada” (7,3rem; engleski su kraći) + ikona 1,4 + razmak 0,9 + ivice 2.
    U rem je, pa prati veličinu slova. Ako se natpis produži, poveća se ovaj broj (ili --card-w ispod). */
 .dash { container-type: inline-size; }
-.cards { --card-w: 12rem; display: grid; grid-template-columns: repeat(auto-fill, var(--card-w)); gap: .75rem; }
-/* usko (telefon – dve kartice od 12rem ne staju): ikona iznad broja, pa kartica treba samo natpis + ivice */
+.cards { --card-w: 12rem; display: grid; grid-template-columns: repeat(2, var(--card-w)); gap: .75rem; }
+/* lomi se ravnomerno: 6 u redu, inače 3 + 3, inače 2 + 2 + 2 (nikad 5 + 1)
+   6 kartica = 6 × 12 + 5 × 0,75 = 75,75rem;  3 kartice = 3 × 12 + 2 × 0,75 = 37,5rem */
+@container (min-width: 37.5rem) { .cards { grid-template-columns: repeat(3, var(--card-w)); } }
+@container (min-width: 75.75rem) { .cards { grid-template-columns: repeat(6, var(--card-w)); } }
+/* usko (telefon – dve kartice od 12rem ne staju: 2 × 12 + 0,75 = 24,75rem): ikona iznad broja, pa kartica treba samo natpis + ivice */
 @container (max-width: 25rem) {
     .cards { --card-w: 9.5rem; gap: .5rem; }   /* natpis 7,3 + ivice 1,8 */
     .cards .stat { flex-direction: column; align-items: flex-start; gap: .35rem; padding: .75rem .9rem; }
