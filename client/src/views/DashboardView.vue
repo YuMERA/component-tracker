@@ -106,23 +106,24 @@ const fmtDate = (s, f = 'short') => d(new Date(s.replace(' ', 'T') + 'Z'), f);
 <style scoped>
 /* Kartice i delovi ispod su u ISTOJ mreži kolona sa istim razmakom, pa im se ivice poklapaju:
      široko:  6 kartica, tačno 2 iznad svakog od 3 dela
-     srednje: 3 + 3 kartice, delovi jedan ispod drugog
+     srednje: 3 kartice iznad 3 dela (ili 3 + 3 kad su delovi jedan ispod drugog)
      telefon: 2 + 2 + 2 kartice, delovi jedan ispod drugog
-   Kartici treba najmanje 9,1rem: najduži natpis „Ukupno komada” (6,2rem u .85rem slovima) + mesto za ikonu 1,4 + ivice 1,5.
-   6 × 9,1 + 5 × 1 ≈ 60rem – granica je u rem, pa prati veličinu slova. */
+   Kartica = najduži natpis „Ukupno komada” (7,31 × veličina natpisa) + mesto za ikonu 1,4 + ivice 1,5:
+     natpis 1rem (računar):  10,2rem po kartici → 6 kartica = 6 × 10,2 + 5 × 1 ≈ 66,5rem
+     natpis .85rem (telefon): 9,1rem po kartici → 2 kartice staju i na telefonu sa „Većim” slovima
+   Granice su u rem, pa prate veličinu slova. */
 .dash { container-type: inline-size; }
 .cards, .grid { display: grid; gap: 1rem; }
 .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .grid { grid-template-columns: minmax(0, 1fr); }
 @container (min-width: 38rem) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@container (min-width: 60rem) {
-    .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
+@container (min-width: 60rem) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 66.5rem) { .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 /* natpis gore (cela širina, mesto desno za ikonu), veliki broj ispod, ikona u gornjem desnom uglu */
 .stat { position: relative; display: block; padding: .8rem .75rem; text-decoration: none; color: inherit; min-width: 0; }
 .stat:hover { border-color: var(--p-primary-color); }
 .stat .label { font-size: .85rem; padding-right: 1.4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@container (min-width: 38rem) { .stat .label { font-size: 1rem; } }
 .stat i { position: absolute; top: .8rem; right: .75rem; font-size: 1.05rem; color: var(--p-primary-color); }
 .stat.warn i { color: var(--p-orange-500); }
 .stat.danger i { color: var(--p-red-500); }
