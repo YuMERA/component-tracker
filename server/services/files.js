@@ -16,12 +16,27 @@ const EXT_BY_TYPE = {
     'image/svg+xml': '.svg', 'application/pdf': '.pdf'
 };
 
+// Prekid veze (sajt proizvođača ili mreža) je obično privremen: pokušaj još 2 puta, sa pauzom.
+// Greška nosi pravi razlog (npr. ECONNRESET, ETIMEDOUT) umesto samo "fetch failed".
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function request(url, accept) {
+    for (let attempt = 1; ; attempt++) {
+        try {
+            return await fetch(url, {
+                headers: { 'User-Agent': 'Mozilla/5.0 (component-tracker)', Accept: accept },
+                redirect: 'follow',
+                signal: AbortSignal.timeout(20000)
+            });
+        } catch (e) {
+            const reason = e.cause?.code || e.cause?.message || e.message;
+            if (attempt >= 3) throw new Error(`${reason} (${new URL(url).host}, 3 pokušaja)`);
+            await sleep(attempt * 3000);
+        }
+    }
+}
+
 async function download(url, { maxBytes, accept }) {
-    const res = await fetch(url, {
-        headers: { 'User-Agent': 'Mozilla/5.0 (component-tracker)', Accept: accept },
-        redirect: 'follow',
-        signal: AbortSignal.timeout(20000)
-    });
+    const res = await request(url, accept);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
     const buf = Buffer.from(await res.arrayBuffer());
