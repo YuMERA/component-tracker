@@ -269,6 +269,7 @@
     "update_available": "Dostupna je nova verzija",
     "up_to_date": "Imaš najnoviju verziju.",
     "update_error": "Provera ažuriranja nije uspela ({error}).",
+    "update_checked": "Provereno: {time}.",
     "lan": "U lokalnoj mreži (npr. sa telefona): {urls}",
     "data_dir": "Podaci",
     "text_size": "Veličina teksta",

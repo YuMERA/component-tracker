@@ -100,7 +100,12 @@ function removeBackup(b) {
     });
 }
 
-const checkUpdate = () => run('update', api.checkUpdate, r => (system.value = r));
+// Provera se radi i sama pri pokretanju; posle klika rezultat ostaje ispod dugmeta kao poruka (kao kod slika)
+const updateChecked = ref(false);
+const checkUpdate = () => {
+    updateChecked.value = false;
+    return run('update', api.checkUpdate, r => { system.value = r; updateChecked.value = true; });
+};
 
 const size = b => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 const fmtDate = s => d(new Date(s), 'short');
@@ -243,6 +248,10 @@ const latestInfo = () => {
                     <span v-if="latestInfo()"> – {{ latestInfo().title }}</span>
                     <ul v-if="latestInfo()?.features?.length"><li v-for="f in latestInfo().features" :key="f">{{ f }}</li></ul>
                     <a v-if="system.update.download_url" :href="system.update.download_url" target="_blank" rel="noopener">{{ t('settings.download') }}</a>
+                </Message>
+                <Message v-else-if="updateChecked" :severity="system.update.error ? 'warn' : 'success'" size="small" class="mt">
+                    {{ system.update.error ? t('settings.update_error', { error: system.update.error }) : t('settings.up_to_date') }}
+                    {{ t('settings.update_checked', { time: fmtDate(system.update.checked_at) }) }}
                 </Message>
                 <p v-else-if="system.update.error" class="muted small mt">{{ t('settings.update_error', { error: system.update.error }) }}</p>
                 <p v-else-if="system.update.latest" class="muted small mt"><i class="pi pi-check-circle" /> {{ t('settings.up_to_date') }}</p>

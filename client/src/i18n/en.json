@@ -269,6 +269,7 @@
     "update_available": "A new version is available",
     "up_to_date": "You have the latest version.",
     "update_error": "Update check failed ({error}).",
+    "update_checked": "Checked: {time}.",
     "lan": "On your local network (e.g. from a phone): {urls}",
     "data_dir": "Data",
     "text_size": "Text size",
