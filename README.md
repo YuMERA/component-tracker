@@ -110,7 +110,7 @@ The data folder holds the database (`inventory.db`), local copies of images and 
 - **Settings → Backup** creates a complete copy of the database, which can also be downloaded.
 - To restore, stop the app and replace `inventory.db` with a backup file.
 - Copying the whole data folder is a complete backup including images and datasheets.
-- Uninstalling on Windows never deletes the data folder.
+- Uninstalling on Windows never deletes the data folder; delete `C:\ProgramData\ComponentTracker\` by hand to remove everything.
 
 ---
 
