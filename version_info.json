@@ -1,6 +1,6 @@
 {
-  "latest_version": "3.1.0",
-  "download_url": "https://github.com/YuMERA/component-tracker/releases/tag/v3.1.0",
+  "latest_version": "3.1.2",
+  "download_url": "https://github.com/YuMERA/component-tracker/releases/tag/v3.1.2",
   "versions": [
     {
       "version": "1.0.0",
@@ -127,6 +127,26 @@
           "Tabela se sortira po jednoj koloni, abecedno kao u Excel-u; „izaberi sve” bira sve filtrirane komponente.",
           "Objašnjenja (tooltip) se otvaraju iznad dugmadi, a prozori za potvrdu imaju stalnu širinu.",
           "Ispravke: sakrivene ikone pokvarenih slika, brojevi po jeziku aplikacije."
+        ]
+      }
+    },
+    {
+      "version": "3.1.2",
+      "released_at": "2026-12-28",
+      "title": "Security update and small fixes",
+      "features": [
+        "Security: three bundled packages with known vulnerabilities were updated – recommended for everyone.",
+        "Dashboard cards are aligned with the sections below, on computers and phones.",
+        "Image and datasheet downloads retry when a manufacturer site briefly fails.",
+        "Settings: the results of Download all images and Check for updates stay under the button."
+      ],
+      "sr": {
+        "title": "Bezbednosna ispravka i sitna poboljšanja",
+        "features": [
+          "Bezbednost: ažurirana su tri sastavna paketa u kojima su pronađeni propusti – preporučuje se svima.",
+          "Kartice na Pregledu su poravnate sa delovima ispod, na računaru i na telefonu.",
+          "Preuzimanje slika i datasheet-ova ponovo pokušava kad sajt proizvođača privremeno ne odgovori.",
+          "Podešavanja: rezultat za „Preuzmi sve slike lokalno” i „Proveri ažuriranja” ostaje ispod dugmeta."
         ]
       }
     }
