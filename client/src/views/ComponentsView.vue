@@ -21,7 +21,7 @@ import FilterPanel from '../components/FilterPanel.vue';
 import ImportDialog from '../components/ImportDialog.vue';
 import QtyCell from '../components/QtyCell.vue';
 import { api } from '../api.js';
-import { store, loadAll, notifyTrashed, openComponent, dropComponents, stockStatus, imageSrc, locationWithChildren, categoryWithChildren } from '../store.js';
+import { store, loadAll, notifyTrashed, openComponent, openShare, dropComponents, stockStatus, imageSrc, locationWithChildren, categoryWithChildren } from '../store.js';
 import { exportCsv, exportTxt } from '../export.js';
 
 const { t } = useI18n();
@@ -219,6 +219,8 @@ const hideImage = e => (e.target.style.display = 'none');
                 <Button :label="t('bulk.set_category')" icon="pi pi-tag" size="small" outlined :disabled="!bulkCategory"
                         @click="runBulk('category', bulkCategory)" />
                 <span class="grow" />
+                <Button :label="t('share.button')" icon="pi pi-share-alt" size="small" outlined
+                        @click="openShare(selection.map(c => c.id))" v-tooltip.bottom="t('share.hint')" />
                 <Button :label="t('common.delete')" icon="pi pi-trash" size="small" severity="danger" text @click="bulkDelete" />
                 <Button icon="pi pi-times" size="small" text severity="secondary" @click="selection = []" v-tooltip="t('bulk.clear')" />
             </div>
@@ -322,6 +324,7 @@ const hideImage = e => (e.target.style.display = 'none');
 @media (max-width: 1440px) {
     .layout { grid-template-columns: 16rem minmax(0, 1fr); }
     .cell-main { max-width: 13rem; }
+    .bulk-select { width: 9rem; }
 }
 @media (max-width: 1000px) {
     .layout { grid-template-columns: minmax(0, 1fr); height: auto; }

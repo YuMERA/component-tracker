@@ -14,7 +14,9 @@ export const store = reactive({
     loaded: false,
     trashCount: 0,
     // bočni panel komponente – dostupan sa svakog ekrana
-    drawer: { visible: false, id: null, prefill: null }
+    drawer: { visible: false, id: null, prefill: null },
+    // prozor "Podeli" – otvara se iz tabele i iz bočnog panela
+    share: { visible: false, ids: [] }
 });
 
 export async function loadAll() {
@@ -55,6 +57,7 @@ export function dropComponents(ids) {
 }
 
 export const openComponent = id => Object.assign(store.drawer, { visible: true, id });
+export const openShare = ids => Object.assign(store.share, { visible: true, ids });
 export const openNewComponent = () => Object.assign(store.drawer, { visible: true, id: null });
 
 // ---------------------------------------------------------------------

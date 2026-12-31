@@ -25,7 +25,7 @@ import Image from 'primevue/image';
 import StockEditor from './StockEditor.vue';
 import LookupDialog from './LookupDialog.vue';
 import { api } from '../api.js';
-import { store, putComponent, dropComponents, reloadCatalog, notifyTrashed, openComponent, stockStatus, imageSrc, datasheetHref } from '../store.js';
+import { store, putComponent, dropComponents, reloadCatalog, notifyTrashed, openComponent, openShare, stockStatus, imageSrc, datasheetHref } from '../store.js';
 
 const { t, d } = useI18n();
 const toast = useToast();
@@ -257,7 +257,8 @@ const lookupQuery = computed(() => form.value.mpn || form.value.name);
 </script>
 
 <template>
-    <Drawer v-model:visible="visible" position="right" :style="{ width: 'min(46rem, 100vw)' }" blockScroll class="cdrawer">
+    <!-- Esc zatvara samo prozor koji je na vrhu, a panel ispod njega ostaje -->
+    <Drawer v-model:visible="visible" :closeOnEscape="!lookupOpen && !store.share.visible" position="right" :style="{ width: 'min(46rem, 100vw)' }" blockScroll class="cdrawer">
         <template #header>
             <!-- autofocus: Drawer inače pri otvaranju fokusira dugme X (prsten oko njega) -->
             <div class="row grow head" tabindex="-1" autofocus>
@@ -412,6 +413,8 @@ const lookupQuery = computed(() => form.value.mpn || form.value.name);
                 <Button v-if="!isNew" icon="pi pi-trash" :label="t('common.delete')" severity="danger" text @click="remove" />
                 <Button v-if="!isNew" icon="pi pi-copy" :label="t('drawer.copy_as_new')" severity="secondary" text
                         :disabled="dirty" @click="copyAsNew" v-tooltip.top="dirty ? t('drawer.save_first') : t('drawer.copy_hint')" />
+                <Button v-if="!isNew" icon="pi pi-share-alt" :label="t('share.button')" severity="secondary" text
+                        :disabled="dirty" @click="openShare([store.drawer.id])" v-tooltip.top="dirty ? t('drawer.save_first') : t('share.hint')" />
                 <span class="grow" />
                 <span v-if="dirty && !isNew" class="muted small">{{ t('drawer.unsaved') }}</span>
                 <Button :label="t('common.close')" severity="secondary" text @click="visible = false" />

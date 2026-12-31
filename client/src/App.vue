@@ -11,6 +11,7 @@ import Toast from 'primevue/toast';
 import ConfirmDialog from 'primevue/confirmdialog';
 import Button from 'primevue/button';
 import ComponentDrawer from './components/ComponentDrawer.vue';
+import ShareDialog from './components/ShareDialog.vue';
 import { store, loadAll, openNewComponent, refreshTrashCount } from './store.js';
 import { api } from './api.js';
 import { useTheme } from './theme.js';
@@ -129,6 +130,7 @@ const toggleLocale =() => setLocale(locale.value === 'sr' ? 'en' : 'sr');
     </div>
 
     <ComponentDrawer />
+    <ShareDialog />
 </template>
 
 <style scoped>

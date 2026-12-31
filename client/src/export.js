@@ -1,6 +1,5 @@
 // Izvoz trenutno prikazane (filtrirane ili selektovane) liste – radi u browseru
-function download(name, content, type) {
-    const blob = new Blob([content], { type });
+export function downloadBlob(name, blob) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = name;
@@ -8,7 +7,9 @@ function download(name, content, type) {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-const stamp = () => new Date().toISOString().slice(0, 10);
+const download = (name, content, type) => downloadBlob(name, new Blob([content], { type }));
+
+export const stamp = () => new Date().toISOString().slice(0, 10);
 const locations = c => c.stock.map(s => `${s.location || '-'}: ${s.quantity}`).join('; ');
 
 export function exportCsv(rows, t) {

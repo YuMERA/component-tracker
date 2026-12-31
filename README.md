@@ -85,6 +85,7 @@ Phones on the same Wi-Fi can open the app at the computer's address, e.g. `http:
 **Import, export and safety**
 - **Import from Excel / CSV** with automatic column detection and a preview before importing
 - CSV and text export of the filtered or selected list
+- Share selected components as a picture (photo, description, quantity, price) for a forum, chat or ad
 - **Trash**: deleted components, locations and categories can be restored; **Undo** right after deleting
 - One-click database backup, downloadable from the browser
 - Images are stored locally, datasheets on demand – works without internet

@@ -66,6 +66,7 @@ Klik na glavnu kategoriju (npr. Capacitors) prikazuje i sve njene potkategorije,
 <li>Klik na naslov kolone sortira. Broj redova i sortiranje se pamte.</li>
 <li>Štikliraj više komponenti za <b>masovne akcije</b>: premeštanje na drugu lokaciju, promena kategorije ili brisanje.</li>
 <li><b>Izvoz</b>: CSV (za Excel) ili tekstualna lista – izvozi se ono što je trenutno prikazano.</li>
+<li><b>Podeli</b>: štikliraj komponente i klikni <b>Podeli</b> – dobijaš sliku sa fotografijom, opisom, količinom i cenom, za forum, Viber ili oglas. Količina i cena važe samo za sliku, stanje se ne menja. Lokacije i beleške se ne prikazuju. Isto dugme postoji i u panelu komponente.</li>
 </ul>`
         },
         {
@@ -199,6 +200,7 @@ Clicking a main category (e.g. Capacitors) also shows all its subcategories; the
 <li>Click a column header to sort. Rows per page and sorting are remembered.</li>
 <li>Tick several components for <b>bulk actions</b>: move to another location, change category or delete.</li>
 <li><b>Export</b>: CSV (for Excel) or a text list – what is currently shown gets exported.</li>
+<li><b>Share</b>: tick components and click <b>Share</b> – you get a picture with the photo, description, quantity and price, for a forum, chat or ad. Quantity and price apply to the picture only, stock does not change. Locations and notes are never shown. The component panel has the same button.</li>
 </ul>`
         },
         {
