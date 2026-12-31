@@ -1,6 +1,6 @@
 {
-  "latest_version": "3.1.2",
-  "download_url": "https://github.com/YuMERA/component-tracker/releases/tag/v3.1.2",
+  "latest_version": "3.2.0",
+  "download_url": "https://github.com/YuMERA/component-tracker/releases/tag/v3.2.0",
   "versions": [
     {
       "version": "1.0.0",
@@ -147,6 +147,28 @@
           "Kartice na Pregledu su poravnate sa delovima ispod, na računaru i na telefonu.",
           "Preuzimanje slika i datasheet-ova ponovo pokušava kad sajt proizvođača privremeno ne odgovori.",
           "Podešavanja: rezultat za „Preuzmi sve slike lokalno” i „Proveri ažuriranja” ostaje ispod dugmeta."
+        ]
+      }
+    },
+    {
+      "version": "3.2.0",
+      "released_at": "2026-12-31",
+      "title": "Share as a picture",
+      "features": [
+        "Share: tick components and get a ready picture with photo, description, quantity and price – for a forum, chat or ad.",
+        "The picture is made on your computer; locations and notes are never shown.",
+        "New Guide chapter \"Share as a picture\" and new screenshots.",
+        "Esc closes only the top window.",
+        "Includes the security update from 3.1.2."
+      ],
+      "sr": {
+        "title": "Podeli kao sliku",
+        "features": [
+          "Podeli: štikliraš komponente i dobiješ gotovu sliku sa fotografijom, opisom, količinom i cenom – za forum, Viber ili oglas.",
+          "Slika se pravi na tvom računaru; lokacije i beleške se nikad ne prikazuju.",
+          "Novo poglavlje „Podeli kao sliku” u Uputstvu i nove slike ekrana.",
+          "Taster Esc zatvara samo gornji prozor.",
+          "Sadrži i bezbednosnu ispravku iz 3.1.2."
         ]
       }
     }
