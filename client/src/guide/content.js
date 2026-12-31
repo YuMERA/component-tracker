@@ -66,7 +66,7 @@ Klik na glavnu kategoriju (npr. Capacitors) prikazuje i sve njene potkategorije,
 <li>Klik na naslov kolone sortira. Broj redova i sortiranje se pamte.</li>
 <li>Štikliraj više komponenti za <b>masovne akcije</b>: premeštanje na drugu lokaciju, promena kategorije ili brisanje.</li>
 <li><b>Izvoz</b>: CSV (za Excel) ili tekstualna lista – izvozi se ono što je trenutno prikazano.</li>
-<li><b>Podeli</b>: štikliraj komponente i klikni <b>Podeli</b> – dobijaš sliku sa fotografijom, opisom, količinom i cenom, za forum, Viber ili oglas. Količina i cena važe samo za sliku, stanje se ne menja. Lokacije i beleške se ne prikazuju. Isto dugme postoji i u panelu komponente.</li>
+<li><b>Podeli</b>: slika izabranih komponenti za forum, Viber ili oglas – vidi <a href="#share">Podeli kao sliku</a>.</li>
 </ul>`
         },
         {
@@ -110,6 +110,24 @@ npr. <code>http://192.168.1.10:3000</code> (tačnu adresu vidiš u dijalogu za �
 <li>Klikni <b>Uvezi</b>. Kategorije i lokacije koje ne postoje prave se same.</li>
 </ol>
 <p class="tip">Ne znaš kako da složiš tabelu? U dijalogu klikni <b>Preuzmi primer fajla</b> i popuni ga.</p>`
+        },
+        {
+            id: 'share', title: 'Podeli kao sliku', img: 'share',
+            caption: 'Podeli: levo biraš šta se vidi i upisuješ cene, desno je gotova slika.',
+            html: `
+<p>Prodaješ višak delova ili pitaš na forumu? Umesto spiska oznaka pošalji sliku na kojoj se vidi kako deo izgleda.</p>
+<ol>
+<li>Na listi štikliraj komponente i klikni <b>Podeli</b> u traci iznad tabele. Za samo jednu komponentu isto dugme je dole u njenom panelu.</li>
+<li>Upiši naslov i izaberi šta se vidi: kategorija, proizvođač i kućište, opis, količina, cena.</li>
+<li>Po potrebi promeni količinu i upiši cenu. Može i tekst, npr. „oko 20 kom” ili „2,30 € · 10+ 1,40 €”. Valuta se menja u zaglavlju kolone <b>Cena</b>, a × izostavlja komponentu sa slike.</li>
+<li><b>Kopiraj sliku</b>, pa je u poruci nalepi sa <kbd>Ctrl</kbd>+<kbd>V</kbd> – ili <b>Sačuvaj sliku</b> i dodaj fajl.</li>
+</ol>
+<ul>
+<li>Na jednu sliku staje 10 komponenti; ako ih je više, pravi se više slika.</li>
+<li>Količina i cena važe samo za sliku – stanje u programu se ne menja. Naslov i cene se pamte za sledeći put.</li>
+<li>Lokacije i beleške se nikad ne prikazuju. Slika se pravi na tvom računaru i ne šalje se nigde.</li>
+</ul>
+<p class="tip">Kad program otvoriš preko adrese u mreži (npr. sa telefona), pregledač ne dozvoljava kopiranje slike, pa se vidi samo <b>Sačuvaj sliku</b>.</p>`
         },
         {
             id: 'trash', title: 'Kanta', img: 'trash',
@@ -200,7 +218,7 @@ Clicking a main category (e.g. Capacitors) also shows all its subcategories; the
 <li>Click a column header to sort. Rows per page and sorting are remembered.</li>
 <li>Tick several components for <b>bulk actions</b>: move to another location, change category or delete.</li>
 <li><b>Export</b>: CSV (for Excel) or a text list – what is currently shown gets exported.</li>
-<li><b>Share</b>: tick components and click <b>Share</b> – you get a picture with the photo, description, quantity and price, for a forum, chat or ad. Quantity and price apply to the picture only, stock does not change. Locations and notes are never shown. The component panel has the same button.</li>
+<li><b>Share</b>: a picture of the ticked components for a forum, chat or ad – see <a href="#share">Share as a picture</a>.</li>
 </ul>`
         },
         {
@@ -244,6 +262,24 @@ e.g. <code>http://192.168.1.10:3000</code> (the exact address is shown in the QR
 <li>Click <b>Import</b>. Categories and locations that do not exist are created automatically.</li>
 </ol>
 <p class="tip">Not sure how to lay out the table? In the dialog click <b>Download a sample file</b> and fill it in.</p>`
+        },
+        {
+            id: 'share', title: 'Share as a picture', img: 'share',
+            caption: 'Share: choose what is shown and enter prices on the left, the finished picture is on the right.',
+            html: `
+<p>Selling surplus parts or asking on a forum? Instead of a list of part numbers, send a picture that shows what each part looks like.</p>
+<ol>
+<li>Tick components in the list and click <b>Share</b> in the bar above the table. For a single component the same button is at the bottom of its panel.</li>
+<li>Enter a title and choose what is shown: category, manufacturer and package, description, quantity, price.</li>
+<li>Change the quantity and enter a price if you want. Text works too, e.g. "about 20 pcs" or "€2.30 · 10+ €1.40". The currency is set in the <b>Price</b> column header, and × leaves a component out of the picture.</li>
+<li><b>Copy picture</b> and paste it into a message with <kbd>Ctrl</kbd>+<kbd>V</kbd> – or <b>Save picture</b> and attach the file.</li>
+</ol>
+<ul>
+<li>One picture holds 10 components; with more, several pictures are made.</li>
+<li>Quantity and price apply to the picture only – stock in the program does not change. The title and prices are remembered for next time.</li>
+<li>Locations and notes are never shown. The picture is made on your computer and is not sent anywhere.</li>
+</ul>
+<p class="tip">When the app is opened at its network address (e.g. from a phone), the browser does not allow copying pictures, so only <b>Save picture</b> is available.</p>`
         },
         {
             id: 'trash', title: 'Trash', img: 'trash',

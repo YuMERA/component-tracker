@@ -85,7 +85,8 @@ Phones on the same Wi-Fi can open the app at the computer's address, e.g. `http:
 **Import, export and safety**
 - **Import from Excel / CSV** with automatic column detection and a preview before importing
 - CSV and text export of the filtered or selected list
-- Share selected components as a picture (photo, description, quantity, price) for a forum, chat or ad
+- **Share as a picture**: selected components with photo, description, quantity and price, ready to paste into a forum post,
+  chat or ad; made in the browser, nothing is uploaded, and locations and notes are never shown
 - **Trash**: deleted components, locations and categories can be restored; **Undo** right after deleting
 - One-click database backup, downloadable from the browser
 - Images are stored locally, datasheets on demand – works without internet
@@ -94,6 +95,8 @@ Phones on the same Wi-Fi can open the app at the computer's address, e.g. `http:
 - In-app **Guide** with screenshots
 - Light / dark theme, adjustable text size, English and Serbian
 - Update check: the app tells you when a new version is available
+
+![Share as a picture](client/public/guide-shots/en/share.webp)
 
 ![QR labels](client/public/guide-shots/en/qr.webp)
 
@@ -226,10 +229,11 @@ component-tracker/
 │   └── src/
 │       ├── App.vue           Shell: navigation, global component panel
 │       ├── views/            Dashboard, Components, Locations, Categories, Trash, Guide, Settings
-│       ├── components/       Component panel, lookup and import dialogs, filters, stock editor…
+│       ├── components/       Component panel, lookup, import and share dialogs, filters, stock editor…
 │       ├── guide/            Guide text (sr, en)
 │       ├── i18n/             sr.json, en.json
 │       ├── store.js          Shared state
+│       ├── shareImage.js     Draws the "Share" pictures (canvas)
 │       └── api.js            All API calls
 ├── data/                     Local data (git-ignored)
 ├── version_info.json         Release notes / update feed

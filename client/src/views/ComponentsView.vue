@@ -324,7 +324,7 @@ const hideImage = e => (e.target.style.display = 'none');
 @media (max-width: 1440px) {
     .layout { grid-template-columns: 16rem minmax(0, 1fr); }
     .cell-main { max-width: 13rem; }
-    .bulk-select { width: 9rem; }
+    .bulk-select { width: 8rem; }
 }
 @media (max-width: 1000px) {
     .layout { grid-template-columns: minmax(0, 1fr); height: auto; }

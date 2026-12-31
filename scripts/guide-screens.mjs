@@ -21,9 +21,9 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = 3020;
+const PORT = Number(process.env.GUIDE_PORT) || 3020;   // drugi port: dva jezika mogu da se snimaju istovremeno
 const BASE = `http://localhost:${PORT}`;
-const CDP_PORT = 9333;
+const CDP_PORT = PORT + 6313;
 const VIEW = { width: 1366, height: 800 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const arg = name => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : null; };
@@ -145,6 +145,13 @@ function copyRealData(src, dataDir) {
     const copy = new DatabaseSync(path.join(dataDir, 'inventory.db'));
     copy.prepare("UPDATE api_services SET api_key = ? WHERE api_key <> ''").run(FAKE_KEY);   // pravi ključevi ne idu na slike
     copy.prepare('UPDATE lookup_cache SET created_at = ?').run(Date.now());                   // sačuvane pretrage važe
+    // Mouser i Farnell ne daju slike automatizovanom pregledaču – u pretrazi se prikazuje lokalna slika istog dela
+    const file = copy.prepare('SELECT image_file FROM components WHERE name = ? OR mpn = ?').get(REAL_LOOKUP, REAL_LOOKUP)?.image_file;
+    if (file) for (const row of copy.prepare('SELECT cache_key, payload FROM lookup_cache WHERE cache_key LIKE ?').all(`%|${REAL_LOOKUP}`)) {
+        const list = JSON.parse(row.payload);
+        if (Array.isArray(list)) for (const x of list) if (x.image_url) x.image_url = `/files/images/${file}`;
+        copy.prepare('UPDATE lookup_cache SET payload = ? WHERE cache_key = ?').run(JSON.stringify(list), row.cache_key);
+    }
     copy.close();
 }
 
@@ -343,6 +350,9 @@ async function screens(lang) {
         await p.evaluate(`(() => { const i = document.querySelector('.p-dialog .p-select input'); i.value = 'http://192.168.1.10:3000';
             i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
         await sleep(300);
+        // upis otvara spisak adresa preko prozora – klik sa strane ga zatvara
+        await p.evaluate(`document.querySelector('.p-dialog-title').click()`);
+        await sleep(400);
         await p.shot(out('qr'));
 
         await p.goto('/components');
@@ -355,6 +365,29 @@ async function screens(lang) {
         await p.waitFor(`document.querySelectorAll('.p-dialog .p-datatable-tbody tr').length > 1`);
         await sleep(600);
         await p.shot(out('import'));
+
+        // Podeli: po jedna komponenta iz raznih kategorija, izmišljene cene
+        const picked = await p.evaluate(`fetch('/api/components').then(r => r.json()).then(all => {
+            const seen = new Set(), out = [];
+            for (const c of all) {
+                const main = (c.category || '').split(' › ')[0];
+                if (main && !seen.has(main) && c.quantity > 0 && c.description && (c.image_file || ${!REAL})) { seen.add(main); out.push({ id: c.id, name: c.name }); }
+            }
+            return out.slice(0, 8);
+        })`);
+        const demoPrices = Object.fromEntries(picked.map((c, i) => [c.id, ['1.20', '0.80', '2.50', '3.00', '0.45', '1.75', '4.20', '0.95'][i].replace('.', lang === 'sr' ? ',' : '.')]));
+        await p.evaluate(`localStorage.setItem('componentsTable', '{"rows":500}'); localStorage.setItem('shareImage', ${JSON.stringify(JSON.stringify({
+            title: lang === 'sr' ? 'Prodaja viška delova' : 'Surplus parts for sale', prices: demoPrices }))}); true`);
+        await p.goto('/components');
+        await p.evaluate(`(async () => { const names = ${JSON.stringify(picked.map(c => c.name))};
+            for (const tr of document.querySelectorAll('.p-datatable-tbody tr')) {
+                if (names.includes(tr.querySelector('strong')?.innerText)) { tr.querySelector('input[type=checkbox]').click(); await new Promise(r => setTimeout(r, 30)); }
+            } })()`);
+        await p.click('.bulkbar button', lang === 'sr' ? 'Podeli' : 'Share');
+        await p.waitFor(`!!document.querySelector('.share .preview img')`, 15000);
+        await sleep(500);
+        await p.shot(out('share'));
+        await p.evaluate(`localStorage.removeItem('componentsTable'); localStorage.removeItem('shareImage'); true`);
 
         await p.goto('/trash'); await p.shot(out('trash'));
         await p.goto('/settings');
